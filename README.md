@@ -1,0 +1,34 @@
+# CIVICFLOW — Intelligent Public Infrastructure Management & Accountability Platform
+
+CIVICFLOW is an enterprise-grade, modular-monolith municipal infrastructure monitoring, incident management, maintenance coordination, contractor accountability, and financial transparency platform built with **Laravel 13**, **PHP 8.4**, **MySQL 8.0**, **Redis 7**, **Nginx**, **Bootstrap 5.3**, and **Docker Compose**.
+
+## Current Status
+- **Phase 0**: Complete (Git, Docker Compose, Laravel 13, MySQL 8.0, Redis 7, Sanctum, PHPUnit).
+- **Phase 1**: Complete (Municipalities, Wards, Departments, Users, 7 Roles, Granular Permissions, RBAC Policies/Gates/Middleware, Municipality Isolation, Administrative TOTP MFA, AuditLogger, Role Dashboards, and Security Tests).
+
+## Quick Start (Docker)
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
+
+Application URL: `http://localhost:8080`
+
+## Running Tests
+
+```bash
+docker compose exec app php artisan test
+```
+
+## Implemented User Roles
+1. `super_admin` — Super Admin
+2. `municipal_admin` — Municipal Administrator
+3. `department_head` — Department Head
+4. `field_officer` — Field Officer
+5. `contractor` — Contractor
+6. `citizen` — Citizen
+7. `auditor` — Auditor (strictly read-only)

@@ -1,0 +1,6 @@
+# Changelog
+
+## [0.1.0] - 2026-12-10
+### Added
+- Phase 0: Git initialization, Docker Compose stack (PHP 8.4-FPM, Nginx 1.27, MySQL 8.0, Redis 7, Queue, Scheduler), Laravel 13.46.0, Sanctum, and PHPUnit configuration.
+- Phase 1: Core governance schema (`municipalities`, `wards`, `departments`, `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `audit_logs`), 7 roles with granular permissions, `AuditLogger`, `MfaService`, `UserRoleService`, Policies, Middleware, Bootstrap 5.3 role dashboards, and automated RBAC/security/MFA tests.
