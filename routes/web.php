@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Alerts\EmergencyAlertController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Finance\FinanceController;
 use App\Http\Controllers\Incidents\CitizenIncidentController;
+use App\Http\Controllers\Incidents\CommunityVerificationController;
 use App\Http\Controllers\Incidents\DuplicateReviewController;
 use App\Http\Controllers\Incidents\IncidentEvidenceController;
 use App\Http\Controllers\Incidents\RiskAssessmentController;
@@ -16,14 +18,17 @@ use App\Http\Controllers\Infrastructure\AssetInspectionController;
 use App\Http\Controllers\Infrastructure\AssetMaintenanceController;
 use App\Http\Controllers\Infrastructure\GisController;
 use App\Http\Controllers\Infrastructure\InfrastructureDashboardController;
+use App\Http\Controllers\Intelligence\IntelligenceController;
 use App\Http\Controllers\Operations\ContractorController;
 use App\Http\Controllers\Operations\InspectionController;
+use App\Http\Controllers\Operations\OfflinePwaController;
 use App\Http\Controllers\Operations\WorkOrderController;
 use App\Http\Controllers\Sla\SlaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('home');
 Route::get('/transparency/expenditures', [FinanceController::class, 'publicTransparency'])->name('public.transparency');
+Route::get('/alerts', [EmergencyAlertController::class, 'publicIndex'])->name('alerts.public');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -90,6 +95,7 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/gis', [GisController::class, 'map'])->name('infrastructure.gis');
             Route::get('/gis/assets', [GisController::class, 'assetsData'])->name('infrastructure.gis.assets');
+            Route::get('/gis/layers', [GisController::class, 'layersData'])->name('infrastructure.gis.layers');
 
             Route::get('/categories', [AssetCategoryController::class, 'index'])->name('infrastructure.categories.index');
             Route::post('/categories', [AssetCategoryController::class, 'store'])
@@ -252,6 +258,75 @@ Route::middleware('auth')->group(function () {
             Route::post('/policies', [SlaController::class, 'storePolicy'])->name('sla.policies.store');
             Route::get('/escalations', [SlaController::class, 'escalations'])->name('sla.escalations');
             Route::post('/trackings/{tracking}/pause', [SlaController::class, 'pauseTracking'])->name('sla.trackings.pause');
+        });
+
+        // Phase 7: Field Officer Offline PWA, Community Verification & Emergency Alerts
+        Route::prefix('operations/pwa')->middleware(['municipality.scope', 'permission:pwa.sync'])->group(function () {
+            Route::get('/', [OfflinePwaController::class, 'workspace'])->name('operations.pwa.workspace');
+            Route::get('/tasks', [OfflinePwaController::class, 'tasks'])->name('operations.pwa.tasks');
+            Route::post('/sync', [OfflinePwaController::class, 'sync'])->name('operations.pwa.sync');
+        });
+
+        Route::prefix('community-verification')->middleware(['permission:incident.submit_feedback'])->group(function () {
+            Route::get('/', [CommunityVerificationController::class, 'index'])->name('community.verification.index');
+            Route::post('/{incident}', [CommunityVerificationController::class, 'store'])
+                ->middleware('throttle:20,1')
+                ->name('community.verification.store');
+        });
+
+        Route::prefix('emergency-alerts')->middleware(['municipality.scope'])->group(function () {
+            Route::get('/', [EmergencyAlertController::class, 'manage'])
+                ->middleware('permission:alert.manage')
+                ->name('alerts.manage');
+            Route::post('/', [EmergencyAlertController::class, 'store'])
+                ->middleware('permission:alert.publish')
+                ->name('alerts.store');
+            Route::post('/{alert}/acknowledge', [EmergencyAlertController::class, 'acknowledge'])
+                ->middleware('permission:alert.acknowledge')
+                ->name('alerts.acknowledge');
+            Route::post('/{alert}/withdraw', [EmergencyAlertController::class, 'withdraw'])
+                ->middleware('permission:alert.publish')
+                ->name('alerts.withdraw');
+        });
+
+        // Phase 8: Predictive Maintenance, Resource Allocation, Anomaly Detection & Analytics
+        Route::prefix('intelligence')->middleware(['municipality.scope'])->group(function () {
+            Route::get('/predictive', [IntelligenceController::class, 'predictive'])
+                ->middleware('permission:intelligence.view')
+                ->name('intelligence.predictive');
+            Route::post('/predictive/run', [IntelligenceController::class, 'runPredictive'])
+                ->middleware('permission:intelligence.view')
+                ->name('intelligence.predictive.run');
+
+            Route::get('/allocations', [IntelligenceController::class, 'allocations'])
+                ->middleware('permission:intelligence.view')
+                ->name('intelligence.allocations');
+            Route::post('/allocations/generate', [IntelligenceController::class, 'generateAllocations'])
+                ->middleware('permission:allocation.approve')
+                ->name('intelligence.allocations.generate');
+            Route::post('/allocations/{recommendation}/decide', [IntelligenceController::class, 'decideAllocation'])
+                ->middleware('permission:allocation.approve')
+                ->name('intelligence.allocations.decide');
+
+            Route::get('/anomalies', [IntelligenceController::class, 'anomalies'])
+                ->middleware('permission:audit.view')
+                ->name('intelligence.anomalies');
+            Route::post('/anomalies/scan', [IntelligenceController::class, 'scanAnomalies'])
+                ->middleware('permission:anomaly.review')
+                ->name('intelligence.anomalies.scan');
+            Route::post('/anomalies/{flag}/review', [IntelligenceController::class, 'reviewAnomaly'])
+                ->middleware('permission:anomaly.review')
+                ->name('intelligence.anomalies.review');
+
+            Route::get('/analytics', [IntelligenceController::class, 'analytics'])
+                ->middleware('permission:analytics.view')
+                ->name('intelligence.analytics');
+            Route::get('/analytics/export/csv', [IntelligenceController::class, 'exportCsv'])
+                ->middleware('permission:analytics.export')
+                ->name('intelligence.analytics.export.csv');
+            Route::get('/analytics/export/print', [IntelligenceController::class, 'exportPrintReport'])
+                ->middleware('permission:analytics.export')
+                ->name('intelligence.analytics.export.print');
         });
     });
 });

@@ -227,8 +227,8 @@ class DashboardController extends Controller
 
     private function buildIntelligencePayload(?int $municipalityId): array
     {
-        $assetQ = Asset::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));
-        $incQ = Incident::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));
+        $assetQ = Asset::query()->when($municipalityId, fn ($q) => $q->where('assets.municipality_id', $municipalityId));
+        $incQ = Incident::query()->when($municipalityId, fn ($q) => $q->where('incidents.municipality_id', $municipalityId));
         $woQ = WorkOrder::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));
         $slaQ = SlaTracking::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));
         $budgetQ = Budget::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));

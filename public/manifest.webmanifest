@@ -1,0 +1,16 @@
+{
+  "name": "CIVICFLOW Field Operations",
+  "short_name": "CIVICFLOW",
+  "description": "Offline-first municipal infrastructure inspection & accountability workspace.",
+  "start_url": "/operations/pwa",
+  "display": "standalone",
+  "background_color": "#FAFCFB",
+  "theme_color": "#087F5B",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

@@ -104,4 +104,9 @@ class Asset extends Model
     {
         return $this->hasMany(AssetDocument::class)->latest();
     }
+
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(Incident::class)->latest();
+    }
 }

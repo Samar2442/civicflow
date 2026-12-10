@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#087F5B">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <title>@yield('title', 'CIVICFLOW') — Intelligent Municipal Infrastructure</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,6 +109,48 @@
                 @if(auth()->user()->hasPermission('sla.view'))
                     <a class="cf-nav-link {{ request()->routeIs('sla.*') ? 'active' : '' }}" href="{{ route('sla.dashboard') }}">
                         <i class="bi bi-stopwatch"></i><span class="cf-nav-label">SLA & Escalations</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('pwa.sync'))
+                    <a class="cf-nav-link {{ request()->routeIs('operations.pwa.*') ? 'active' : '' }}" href="{{ route('operations.pwa.workspace') }}">
+                        <i class="bi bi-wifi-off"></i><span class="cf-nav-label">Field PWA</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('alert.manage'))
+                    <a class="cf-nav-link {{ request()->routeIs('alerts.manage') ? 'active' : '' }}" href="{{ route('alerts.manage') }}">
+                        <i class="bi bi-broadcast"></i><span class="cf-nav-label">Emergency Alerts</span>
+                    </a>
+                @endif
+            @endif
+
+            @if(auth()->user()->hasPermission('incident.submit_feedback'))
+                <div class="cf-nav-group-title">Community</div>
+                <a class="cf-nav-link {{ request()->routeIs('community.verification.*') ? 'active' : '' }}" href="{{ route('community.verification.index') }}">
+                    <i class="bi bi-patch-check"></i><span class="cf-nav-label">Community Verify</span>
+                </a>
+                <a class="cf-nav-link {{ request()->routeIs('alerts.public') ? 'active' : '' }}" href="{{ route('alerts.public') }}">
+                    <i class="bi bi-exclamation-triangle"></i><span class="cf-nav-label">Public Alerts</span>
+                </a>
+            @endif
+
+            @if(auth()->user()->hasAnyPermission(['intelligence.view', 'audit.view', 'analytics.view']))
+                <div class="cf-nav-group-title">Intelligence</div>
+                @if(auth()->user()->hasPermission('intelligence.view'))
+                    <a class="cf-nav-link {{ request()->routeIs('intelligence.predictive*') ? 'active' : '' }}" href="{{ route('intelligence.predictive') }}">
+                        <i class="bi bi-cpu"></i><span class="cf-nav-label">Predictive Risk</span>
+                    </a>
+                    <a class="cf-nav-link {{ request()->routeIs('intelligence.allocations*') ? 'active' : '' }}" href="{{ route('intelligence.allocations') }}">
+                        <i class="bi bi-diagram-3"></i><span class="cf-nav-label">Resource Alloc</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('audit.view'))
+                    <a class="cf-nav-link {{ request()->routeIs('intelligence.anomalies*') ? 'active' : '' }}" href="{{ route('intelligence.anomalies') }}">
+                        <i class="bi bi-radar"></i><span class="cf-nav-label">Anomaly Flags</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('analytics.view'))
+                    <a class="cf-nav-link {{ request()->routeIs('intelligence.analytics*') ? 'active' : '' }}" href="{{ route('intelligence.analytics') }}">
+                        <i class="bi bi-bar-chart-line"></i><span class="cf-nav-label">Accountability</span>
                     </a>
                 @endif
             @endif
@@ -266,6 +310,13 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ asset('js/app-shell.js') }}"></script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(() => {});
+    });
+}
+</script>
 @stack('scripts')
 </body>
 </html>

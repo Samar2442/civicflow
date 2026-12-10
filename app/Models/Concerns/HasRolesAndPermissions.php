@@ -72,6 +72,22 @@ trait HasRolesAndPermissions
         return $this->getAllPermissionSlugs()->contains($permissionSlug);
     }
 
+    public function hasAnyPermission(array $permissionSlugs): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        $owned = $this->getAllPermissionSlugs();
+        foreach ($permissionSlugs as $slug) {
+            if ($owned->contains($slug)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function primaryRoleSlug(): ?RoleSlug
     {
         $priority = [

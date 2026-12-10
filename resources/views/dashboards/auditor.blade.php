@@ -2,21 +2,24 @@
 @section('title', 'Auditor Read-Only Console')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-    <div>
-        <h2 class="cf-page-title">Independent Auditor Console</h2>
-        <p class="cf-page-subtitle">Strict read-only operational, financial, and SLA audit trail</p>
+<section class="cf-intelligence-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="cf-hero-pill mb-2"><i class="bi bi-shield-check"></i> Independent Audit & Oversight</span>
+            <h2 class="text-white fw-bold mb-1">Municipal Audit Console</h2>
+            <p class="mb-0" style="color: rgba(255,255,255,0.82);">Strict read-only financial, operational, and SLA accountability ledger</p>
+        </div>
+        <span class="cf-hero-pill">Read-Only Access</span>
     </div>
-    <span class="badge bg-primary-subtle text-primary px-3 py-2">Read-Only Access</span>
-</div>
+</section>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="cf-metric-card"><div class="cf-metric-label">Department Budgets</div><div class="cf-metric-value mt-1">{{ $budgetsCount }}</div></div></div>
-    <div class="col-md-4"><div class="cf-metric-card"><div class="cf-metric-label">Verified Paid Expenditures</div><div class="cf-metric-value mt-1">${{ number_format($expendituresTotalCents / 100, 2) }}</div></div></div>
-    <div class="col-md-4"><div class="cf-metric-card"><div class="cf-metric-label">SLA Escalations</div><div class="cf-metric-value mt-1">{{ $escalationsCount }}</div></div></div>
+    <div class="col-md-4"><x-cf-metric-card title="Department Budgets" :value="$budgetsCount" icon="bi-journal-check" /></div>
+    <div class="col-md-4"><x-cf-metric-card title="Verified Paid Expenditures" :value="'$' . number_format($expendituresTotalCents / 100, 2)" icon="bi-cash-coin" iconBg="var(--cf-blue-soft)" iconColor="var(--cf-blue)" /></div>
+    <div class="col-md-4"><x-cf-metric-card title="SLA Escalations" :value="$escalationsCount" icon="bi-stopwatch" iconBg="var(--cf-critical-soft)" iconColor="var(--cf-critical)" /></div>
 </div>
 
-<div class="card p-4">
+<div class="cf-analytics-card">
     <h5 class="cf-section-title mb-3">Immutable Audit Log</h5>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
@@ -31,7 +34,7 @@
                         <td class="cf-tabular">{{ $log->ip_address ?? '-' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center cf-text-slate py-4">No audit logs found.</td></tr>
+                    <tr><td colspan="5"><x-cf-empty-state title="No audit logs" message="Security and operational events will appear here." /></td></tr>
                 @endforelse
             </tbody>
         </table>

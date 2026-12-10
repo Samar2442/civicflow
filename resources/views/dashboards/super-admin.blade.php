@@ -1,98 +1,59 @@
 @extends('layouts.app')
-@section('title', 'Super Admin Console')
+@section('title', 'Super Admin Intelligence Console')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
-        <h2 class="cf-page-title">Platform Governance Console</h2>
-        <p class="cf-page-subtitle">Cross-municipality infrastructure, risk, SLA, and budget oversight</p>
+        <h2 class="cf-page-title">Platform Intelligence Console</h2>
+        <p class="cf-page-subtitle">Cross-municipality infrastructure health, risk, SLA, and financial governance</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <form method="GET" action="{{ route('dashboard.super-admin') }}" class="d-flex gap-2">
+            <select name="municipality_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Municipalities ({{ $municipalitiesCount }})</option>
+                @foreach($municipalities as $m)
+                    <option value="{{ $m->id }}" @selected($selectedMunicipalityId == $m->id)>{{ $m->name }}</option>
+                @endforeach
+            </select>
+        </form>
         <a href="{{ route('infrastructure.gis') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-map me-1"></i>GIS Twin</a>
         <a href="{{ route('sla.dashboard') }}" class="btn btn-primary btn-sm"><i class="bi bi-stopwatch me-1"></i>SLA Monitor</a>
     </div>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="cf-metric-card">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="cf-metric-label">Total Incidents</span>
-                <span class="cf-icon-box" style="background:var(--cf-royal-soft);color:var(--cf-royal);"><i class="bi bi-inbox"></i></span>
-            </div>
-            <div class="cf-metric-value">{{ $incidentsCount }}</div>
-            <div class="small cf-text-slate mt-1">{{ $criticalIncidentsCount }} critical risk</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="cf-metric-card">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="cf-metric-label">Infrastructure Assets</span>
-                <span class="cf-icon-box" style="background:var(--cf-cyan-soft);color:var(--cf-cyan);"><i class="bi bi-hdd-stack"></i></span>
-            </div>
-            <div class="cf-metric-value">{{ $assetsCount }}</div>
-            <div class="small cf-text-slate mt-1">Across {{ $municipalitiesCount }} municipality(ies)</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="cf-metric-card">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="cf-metric-label">Active Work Orders</span>
-                <span class="cf-icon-box" style="background:var(--cf-warning-soft);color:var(--cf-warning);"><i class="bi bi-wrench-adjustable"></i></span>
-            </div>
-            <div class="cf-metric-value">{{ $activeWorkOrdersCount }}</div>
-            <div class="small cf-text-slate mt-1">{{ $slaBreachesCount }} SLA breached</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="cf-metric-card">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="cf-metric-label">Budget Utilization</span>
-                <span class="cf-icon-box" style="background:var(--cf-success-soft);color:var(--cf-success);"><i class="bi bi-cash-stack"></i></span>
-            </div>
-            <div class="cf-metric-value">{{ $budgetUtilization }}%</div>
-            <div class="small cf-text-slate mt-1">Committed + spent vs approved</div>
-        </div>
-    </div>
-</div>
+@include('dashboards.partials.intelligence-suite')
 
 <div class="row g-4 mb-4">
     <div class="col-lg-6">
-        <div class="card p-4 h-100">
+        <div class="cf-analytics-card">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="cf-section-title mb-0">3D Infrastructure & Risk Twin</h5>
                 <span id="twin-tooltip-sa" class="badge bg-primary-subtle text-primary d-none"></span>
             </div>
-            <div id="infra-twin-sa" style="height: 280px; width: 100%; border-radius: 10px; border: 1px solid var(--cf-divider);"></div>
+            <div id="infra-twin-sa" style="height: 270px; width: 100%; border-radius: 14px; border: 1px solid var(--cf-border);"></div>
         </div>
     </div>
     <div class="col-lg-6">
-        <div class="card p-4 h-100">
-            <h5 class="cf-section-title mb-3">Incidents by Risk Classification</h5>
-            <canvas id="saPriorityChart" height="220"></canvas>
+        <div class="cf-analytics-card">
+            <h5 class="cf-section-title mb-3">Recent Platform Audit Trail</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Municipality</th></tr></thead>
+                    <tbody>
+                        @forelse($recentLogs as $log)
+                            <tr>
+                                <td class="cf-tabular">{{ $log->created_at?->format('H:i:s') }}</td>
+                                <td><code>{{ $log->action }}</code></td>
+                                <td>{{ $log->user?->email ?? 'System' }}</td>
+                                <td>{{ $log->municipality?->name ?? 'Platform' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="text-center cf-text-slate py-4">No audit events recorded yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
-</div>
-
-<div class="card p-4">
-    <h5 class="cf-section-title mb-3">Recent Platform Audit Trail</h5>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead><tr><th>Timestamp</th><th>Action</th><th>Actor</th><th>Municipality</th><th>IP</th></tr></thead>
-            <tbody>
-                @forelse($recentLogs as $log)
-                    <tr>
-                        <td class="cf-tabular">{{ $log->created_at?->format('Y-m-d H:i:s') }}</td>
-                        <td><code>{{ $log->action }}</code></td>
-                        <td>{{ $log->user?->email ?? 'System' }}</td>
-                        <td>{{ $log->municipality?->name ?? 'Platform' }}</td>
-                        <td class="cf-tabular">{{ $log->ip_address ?? '-' }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="text-center cf-text-slate py-4">No audit events recorded yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
     </div>
 </div>
 @endsection
@@ -105,23 +66,21 @@
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const data = @json($incidentsByPriority);
-    new Chart(document.getElementById('saPriorityChart'), {
-        type: 'bar',
-        data: {
-            labels: Object.keys(data).length ? Object.keys(data) : ['No Incidents'],
-            datasets: [{
-                label: 'Incidents',
-                data: Object.keys(data).length ? Object.values(data) : [0],
-                backgroundColor: ['#315EFB', '#18B6D9', '#E9A23B', '#E05252', '#8065D8'],
-                borderRadius: 6
-            }]
-        },
-        options: {
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, grid: { color: '#EEF2F6' } }, x: { grid: { display: false } } }
-        }
-    });
+    const el = document.getElementById('cfIncidentSplitChart');
+    if (el) {
+        new Chart(el, {
+            type: 'doughnut',
+            data: {
+                labels: ['Resolved', 'Active'],
+                datasets: [{
+                    data: [{{ $resolvedIncidentsCount }}, {{ $activeIncidentsCount }}],
+                    backgroundColor: ['#087F5B', '#2563EB'],
+                    borderWidth: 0
+                }]
+            },
+            options: { cutout: '68%', plugins: { legend: { position: 'bottom' } } }
+        });
+    }
 });
 </script>
 @endpush

@@ -154,4 +154,9 @@ class Incident extends Model
     {
         return $this->hasMany(RiskScoreHistory::class)->latest('recorded_at');
     }
+
+    public function communityVerifications(): HasMany
+    {
+        return $this->hasMany(CommunityVerification::class)->latest();
+    }
 }

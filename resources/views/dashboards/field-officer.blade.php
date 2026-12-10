@@ -2,24 +2,27 @@
 @section('title', 'Field Officer Operations')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-    <div>
-        <h2 class="cf-page-title">Field Officer Operations</h2>
-        <p class="cf-page-subtitle">{{ $user->municipality?->name }} &bull; {{ $user->department?->name ?? 'General Operations' }}</p>
+<section class="cf-intelligence-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="cf-hero-pill mb-2"><i class="bi bi-geo-alt"></i> Field Operations</span>
+            <h2 class="text-white fw-bold mb-1">Field Officer Workspace</h2>
+            <p class="mb-0" style="color: rgba(255,255,255,0.82);">{{ $user->municipality?->name }} &bull; {{ $user->department?->name ?? 'General Operations' }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ route('infrastructure.gis') }}" class="btn btn-outline-light btn-sm">GIS Map</a>
+            <a href="{{ route('operations.inspections.index') }}" class="btn btn-light btn-sm fw-semibold">All Inspections</a>
+        </div>
     </div>
-    <div class="d-flex gap-2">
-        <a href="{{ route('infrastructure.gis') }}" class="btn btn-outline-secondary btn-sm">GIS Map</a>
-        <a href="{{ route('operations.inspections.index') }}" class="btn btn-primary btn-sm">All Inspections</a>
-    </div>
-</div>
+</section>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="cf-metric-card"><div class="cf-metric-label">My Open Inspections</div><div class="cf-metric-value mt-1">{{ $assignedInspectionsCount }}</div></div></div>
-    <div class="col-md-4"><div class="cf-metric-card"><div class="cf-metric-label">Work Orders Awaiting Verification</div><div class="cf-metric-value mt-1">{{ $pendingVerificationsCount }}</div></div></div>
-    <div class="col-md-4"><div class="cf-metric-card"><div class="cf-metric-label">Municipal Assets</div><div class="cf-metric-value mt-1">{{ $assetsCount }}</div></div></div>
+    <div class="col-md-4"><x-cf-metric-card title="My Open Inspections" :value="$assignedInspectionsCount" icon="bi-clipboard2-check" /></div>
+    <div class="col-md-4"><x-cf-metric-card title="Awaiting Verification" :value="$pendingVerificationsCount" icon="bi-patch-check" iconBg="var(--cf-blue-soft)" iconColor="var(--cf-blue)" /></div>
+    <div class="col-md-4"><x-cf-metric-card title="Municipal Assets" :value="$assetsCount" icon="bi-hdd-stack" /></div>
 </div>
 
-<div class="card p-4">
+<div class="cf-analytics-card">
     <h5 class="cf-section-title mb-3">My Assigned Field Inspections</h5>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
@@ -34,7 +37,7 @@
                         <td class="text-end"><a href="{{ route('operations.inspections.show', $insp) }}" class="btn btn-sm btn-outline-primary">Open</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center cf-text-slate py-4">No inspections currently assigned to you.</td></tr>
+                    <tr><td colspan="5"><x-cf-empty-state title="No assigned inspections" message="Scheduled field inspections assigned to you will appear here." /></td></tr>
                 @endforelse
             </tbody>
         </table>

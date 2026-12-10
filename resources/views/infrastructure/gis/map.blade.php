@@ -70,6 +70,15 @@
             <button type="button" id="btn-reset-filters" class="btn btn-outline-secondary btn-sm">Reset</button>
         </div>
     </div>
+    <div class="d-flex flex-wrap gap-3 mt-3 pt-2 border-top small">
+        <span class="fw-semibold text-secondary">Layers:</span>
+        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1 gis-layer-toggle" data-layer="assets" checked> Infrastructure Assets</label>
+        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1 gis-layer-toggle" data-layer="incidents" checked> Active Incidents</label>
+        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1 gis-layer-toggle" data-layer="critical" checked> Critical Risk Zones</label>
+        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1 gis-layer-toggle" data-layer="alerts" checked> Emergency Alerts</label>
+        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1 gis-layer-toggle" data-layer="workorders"> Completed Work Orders</label>
+        <label class="form-check-label"><input type="checkbox" class="form-check-input me-1 gis-layer-toggle" data-layer="heatmap"> Incident Heatmap</label>
+    </div>
 </div>
 
 <div class="row g-3">
@@ -123,9 +132,11 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const endpoint = @json(route('infrastructure.gis.assets'));
+    const layersEndpoint = @json(route('infrastructure.gis.layers'));
     const map = L.map('gis-map').setView([40.7145, -74.0030], 13);
 
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
@@ -135,6 +146,75 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const clusterGroup = L.markerClusterGroup();
     map.addLayer(clusterGroup);
+
+    const incidentLayer = L.layerGroup().addTo(map);
+    const criticalLayer = L.layerGroup().addTo(map);
+    const alertLayer = L.layerGroup().addTo(map);
+    const workOrderLayer = L.layerGroup();
+    let heatLayer = null;
+
+    const loadOperationalLayers = async () => {
+        const params = new URLSearchParams();
+        const wardVal = document.getElementById('filter-ward').value.trim();
+        if (wardVal) params.set('ward_id', wardVal);
+
+        const res = await fetch(`${layersEndpoint}?${params.toString()}`, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        incidentLayer.clearLayers();
+        criticalLayer.clearLayers();
+        alertLayer.clearLayers();
+        workOrderLayer.clearLayers();
+        if (heatLayer) { map.removeLayer(heatLayer); heatLayer = null; }
+
+        const heatPoints = [];
+        (data.incidents || []).forEach((inc) => {
+            heatPoints.push([inc.latitude, inc.longitude, Math.max(0.3, (inc.risk_score || 50) / 100)]);
+            L.circleMarker([inc.latitude, inc.longitude], { radius: 6, color: '#EA8A35', fillOpacity: 0.8 })
+                .bindPopup(`<strong>${inc.reference_code}</strong><br>${inc.title}<br>Risk: ${inc.risk_score ?? 'N/A'}`)
+                .addTo(incidentLayer);
+        });
+
+        (data.critical_zones || []).forEach((cz) => {
+            L.circle([cz.latitude, cz.longitude], { radius: 180, color: '#DC4444', fillColor: '#DC4444', fillOpacity: 0.18 })
+                .bindPopup(`<strong>Critical Risk Zone</strong><br>${cz.reference_code}: ${cz.title}`)
+                .addTo(criticalLayer);
+        });
+
+        (data.emergency_alerts || []).forEach((al) => {
+            L.circleMarker([al.latitude, al.longitude], { radius: 9, color: '#DC4444', fillColor: '#DC4444', fillOpacity: 0.9 })
+                .bindPopup(`<strong>ALERT: ${al.alert_code}</strong><br>${al.title} (${al.severity})`)
+                .addTo(alertLayer);
+        });
+
+        (data.completed_work_orders || []).forEach((wo) => {
+            L.circleMarker([wo.latitude, wo.longitude], { radius: 6, color: '#16A36A', fillOpacity: 0.85 })
+                .bindPopup(`<strong>Completed: ${wo.reference_code}</strong><br>${wo.title}`)
+                .addTo(workOrderLayer);
+        });
+
+        if (typeof L.heatLayer === 'function' && heatPoints.length > 0) {
+            heatLayer = L.heatLayer(heatPoints, { radius: 24, blur: 18 });
+            const heatToggle = document.querySelector('.gis-layer-toggle[data-layer="heatmap"]');
+            if (heatToggle && heatToggle.checked) heatLayer.addTo(map);
+        }
+    };
+
+    document.querySelectorAll('.gis-layer-toggle').forEach((cb) => {
+        cb.addEventListener('change', () => {
+            const mapLayer = {
+                assets: clusterGroup,
+                incidents: incidentLayer,
+                critical: criticalLayer,
+                alerts: alertLayer,
+                workorders: workOrderLayer,
+                heatmap: heatLayer,
+            }[cb.dataset.layer];
+            if (!mapLayer) return;
+            if (cb.checked) map.addLayer(mapLayer); else map.removeLayer(mapLayer);
+        });
+    });
 
     const loadingEl = document.getElementById('gis-loading');
     const listBody = document.getElementById('gis-list-body');
@@ -203,10 +283,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (bounds.length > 0) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
     };
 
-    document.getElementById('btn-apply-filters').addEventListener('click', loadAssets);
+    document.getElementById('btn-apply-filters').addEventListener('click', () => { loadAssets(); loadOperationalLayers(); });
     document.getElementById('btn-reset-filters').addEventListener('click', () => {
         ['search', 'category', 'ward', 'condition'].forEach((k) => document.getElementById(`filter-${k}`).value = '');
         loadAssets();
+        loadOperationalLayers();
     });
 
     document.getElementById('btn-view-map').addEventListener('click', () => {
@@ -220,6 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     loadAssets();
+    loadOperationalLayers();
 });
 </script>
 @endpush
