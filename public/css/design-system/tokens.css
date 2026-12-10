@@ -1,0 +1,56 @@
+:root {
+  /* Pure White Surfaces */
+  --cf-bg-main: #FFFFFF;
+  --cf-bg-secondary: #F8FAFC;
+  --cf-bg-soft: #F1F5F9;
+  --cf-bg-card: #FFFFFF;
+  --cf-border: #E5EAF1;
+  --cf-divider: #EEF2F6;
+
+  /* Brand & Accent Colors */
+  --cf-navy: #172B4D;
+  --cf-royal: #315EFB;
+  --cf-electric: #4779FF;
+  --cf-cyan: #18B6D9;
+  --cf-teal: #0D9488;
+
+  /* Semantic Status Colors */
+  --cf-success: #16A36A;
+  --cf-warning: #E9A23B;
+  --cf-danger: #E05252;
+  --cf-purple: #8065D8;
+  --cf-slate: #64748B;
+  --cf-muted: #94A3B8;
+
+  /* Soft Tinted Surfaces for Pills & Active States */
+  --cf-royal-soft: #EEF3FF;
+  --cf-cyan-soft: #ECFAFE;
+  --cf-success-soft: #ECFDF5;
+  --cf-warning-soft: #FFFBEB;
+  --cf-danger-soft: #FEF2F2;
+  --cf-purple-soft: #F5F3FF;
+
+  /* Typography */
+  --cf-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --cf-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout Dimensions */
+  --cf-sidebar-width: 264px;
+  --cf-sidebar-collapsed: 76px;
+  --cf-topbar-height: 64px;
+
+  /* Radius & Elevation */
+  --cf-radius-sm: 6px;
+  --cf-radius-md: 10px;
+  --cf-radius-lg: 14px;
+  --cf-radius-pill: 9999px;
+
+  --cf-shadow-xs: 0 1px 2px rgba(23, 43, 77, 0.04);
+  --cf-shadow-sm: 0 2px 6px rgba(23, 43, 77, 0.05), 0 1px 2px rgba(23, 43, 77, 0.03);
+  --cf-shadow-md: 0 8px 24px rgba(23, 43, 77, 0.07), 0 2px 6px rgba(23, 43, 77, 0.04);
+  --cf-shadow-lg: 0 16px 40px rgba(23, 43, 77, 0.10);
+
+  /* Motion */
+  --cf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cf-duration: 200ms;
+}

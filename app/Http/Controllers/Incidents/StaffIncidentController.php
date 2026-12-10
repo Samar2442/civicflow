@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Models\Ward;
 use App\Services\IncidentLifecycleService;
 use App\Services\IncidentService;
+use App\Services\IncidentTimelineService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -107,7 +108,9 @@ class StaffIncidentController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return view('incidents.staff.show', compact('incident', 'comments', 'canViewInternal', 'departments', 'staffMembers'));
+        $timeline = app(IncidentTimelineService::class)->buildForIncident($incident);
+
+        return view('incidents.staff.show', compact('incident', 'comments', 'canViewInternal', 'departments', 'staffMembers', 'timeline'));
     }
 
     public function transition(TransitionIncidentRequest $request, Incident $incident): RedirectResponse

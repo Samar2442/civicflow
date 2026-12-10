@@ -1,0 +1,7 @@
+.cf-text-navy { color: var(--cf-navy) !important; }
+.cf-text-royal { color: var(--cf-royal) !important; }
+.cf-text-cyan { color: var(--cf-cyan) !important; }
+.cf-text-slate { color: var(--cf-slate) !important; }
+.cf-bg-soft { background-color: var(--cf-bg-soft) !important; }
+.cf-border-subtle { border: 1px solid var(--cf-border) !important; }
+.cf-rounded-lg { border-radius: var(--cf-radius-lg) !important; }

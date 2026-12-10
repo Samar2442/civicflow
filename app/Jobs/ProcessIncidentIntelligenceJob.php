@@ -6,6 +6,7 @@ use App\Models\Incident;
 use App\Services\DuplicateDetectionService;
 use App\Services\PerceptualHashService;
 use App\Services\RiskScoringService;
+use App\Services\SlaService;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -34,6 +35,7 @@ class ProcessIncidentIntelligenceJob implements ShouldBeUnique, ShouldQueue
         PerceptualHashService $hashService,
         DuplicateDetectionService $duplicateService,
         RiskScoringService $riskService,
+        SlaService $slaService,
     ): void {
         $incident = Incident::with('evidence')->find($this->incidentId);
         if (! $incident) {
@@ -58,5 +60,8 @@ class ProcessIncidentIntelligenceJob implements ShouldBeUnique, ShouldQueue
         if (! $alreadyEvaluated) {
             $riskService->evaluate($incident, $this->triggerEvent);
         }
+
+        // 4. Start SLA tracking (idempotent; never resets on reassignment)
+        $slaService->startTracking($incident);
     }
 }

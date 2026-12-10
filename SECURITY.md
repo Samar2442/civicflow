@@ -11,4 +11,6 @@
 - **Financial Redaction**: `estimated_replacement_cost` and maintenance `cost` are gated by `asset.view_financial` (`AssetPolicy::viewFinancial`).
 - **Incident Ownership & Internal Note Privacy**: `IncidentPolicy` restricts citizens to their own reports, blocks contractors from unrelated citizen reports, keeps internal staff notes (`is_internal = true`) hidden from citizens, and streams private evidence only via `IncidentEvidenceController::view`.
 - **Risk & Duplicate Review Controls**: Duplicate review requires `incident.review_duplicates`; risk policy configuration requires `risk.configure`.
+- **Operations & Financial Separation of Duties**: Inspectors cannot approve own inspections; work order creators cannot approve own work orders; contractors cannot verify own work or approve payments; Field Officers cannot approve finances; Auditors remain strictly read-only.
+- **Public Expenditure Redaction**: `/transparency/expenditures` strips `invoice_reference` and internal notes.
 - **Rate Limiting**: `login` (10/min per email+IP) and `api` (60/min) limiters configured in `AppServiceProvider`.

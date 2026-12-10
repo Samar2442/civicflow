@@ -20,3 +20,8 @@ CIVICFLOW is implemented as a **Modular Monolith** on **Laravel 13** and **PHP 8
 - **Duplicate Detection**: `DuplicateDetectionService`, `TextSimilarityService`, `PerceptualHashService` (64-bit dHash).
 - **Dynamic Risk Engine**: `RiskScoringService` + `RiskFactorConfiguration`.
 - **Async Queue Processing**: `ProcessIncidentIntelligenceJob` dispatched to Redis after transaction commit.
+
+## Phase 5 & Phase 6 Modules
+- **Operations & Contractors**: `InspectionService`, `WorkOrderLifecycleService`, `ContractorService`, `ContractorPerformanceService`.
+- **Financial Ledger**: `BudgetLedgerService` (integer minor currency units + `lockForUpdate`), `ExpenditureService`.
+- **Autonomous SLA & Timeline**: `SlaService`, `EvaluateSlaDeadlinesJob` (scheduled every 5 minutes in `routes/console.php`), `CivicFlowOperationalNotification`, `IncidentTimelineService`.

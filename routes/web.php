@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Finance\FinanceController;
 use App\Http\Controllers\Incidents\CitizenIncidentController;
 use App\Http\Controllers\Incidents\DuplicateReviewController;
 use App\Http\Controllers\Incidents\IncidentEvidenceController;
@@ -15,9 +16,14 @@ use App\Http\Controllers\Infrastructure\AssetInspectionController;
 use App\Http\Controllers\Infrastructure\AssetMaintenanceController;
 use App\Http\Controllers\Infrastructure\GisController;
 use App\Http\Controllers\Infrastructure\InfrastructureDashboardController;
+use App\Http\Controllers\Operations\ContractorController;
+use App\Http\Controllers\Operations\InspectionController;
+use App\Http\Controllers\Operations\WorkOrderController;
+use App\Http\Controllers\Sla\SlaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('home');
+Route::get('/transparency/expenditures', [FinanceController::class, 'publicTransparency'])->name('public.transparency');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -197,6 +203,55 @@ Route::middleware('auth')->group(function () {
             Route::delete('/incident-evidence/{incident}/{evidence}', [IncidentEvidenceController::class, 'destroy'])
                 ->middleware('permission:incident.manage_evidence')
                 ->name('incidents.evidence.destroy');
+        });
+
+        // Phase 5: Field Inspections, Work Orders & Contractor Accountability
+        Route::prefix('operations')->middleware(['municipality.scope'])->group(function () {
+            Route::get('/inspections', [InspectionController::class, 'index'])->name('operations.inspections.index');
+            Route::get('/inspections/create', [InspectionController::class, 'create'])->name('operations.inspections.create');
+            Route::post('/inspections', [InspectionController::class, 'store'])->name('operations.inspections.store');
+            Route::get('/inspections/{inspection}', [InspectionController::class, 'show'])->name('operations.inspections.show');
+            Route::post('/inspections/{inspection}/submit', [InspectionController::class, 'submitFindings'])->name('operations.inspections.submit');
+            Route::post('/inspections/{inspection}/review', [InspectionController::class, 'review'])->name('operations.inspections.review');
+
+            Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('operations.work-orders.index');
+            Route::get('/work-orders/create', [WorkOrderController::class, 'create'])->name('operations.work-orders.create');
+            Route::post('/work-orders', [WorkOrderController::class, 'store'])->name('operations.work-orders.store');
+            Route::get('/work-orders/{workOrder}', [WorkOrderController::class, 'show'])->name('operations.work-orders.show');
+            Route::post('/work-orders/{workOrder}/approve', [WorkOrderController::class, 'approve'])->name('operations.work-orders.approve');
+            Route::post('/work-orders/{workOrder}/assign', [WorkOrderController::class, 'assign'])->name('operations.work-orders.assign');
+            Route::post('/work-orders/{workOrder}/respond', [WorkOrderController::class, 'contractorRespond'])->name('operations.work-orders.respond');
+            Route::post('/work-orders/{workOrder}/start', [WorkOrderController::class, 'start'])->name('operations.work-orders.start');
+            Route::post('/work-orders/{workOrder}/evidence', [WorkOrderController::class, 'uploadEvidence'])->name('operations.work-orders.evidence');
+            Route::post('/work-orders/{workOrder}/submit', [WorkOrderController::class, 'submitCompletion'])->name('operations.work-orders.submit');
+            Route::post('/work-orders/{workOrder}/verify', [WorkOrderController::class, 'verify'])->name('operations.work-orders.verify');
+
+            Route::get('/contractors', [ContractorController::class, 'index'])->name('operations.contractors.index');
+            Route::get('/contractors/create', [ContractorController::class, 'create'])->name('operations.contractors.create');
+            Route::post('/contractors', [ContractorController::class, 'store'])->name('operations.contractors.store');
+            Route::get('/contractors/{contractor}', [ContractorController::class, 'show'])->name('operations.contractors.show');
+            Route::post('/contractors/{contractor}/verify', [ContractorController::class, 'verify'])->name('operations.contractors.verify');
+            Route::post('/contractors/{contractor}/recalculate', [ContractorController::class, 'recalculatePerformance'])->name('operations.contractors.recalculate');
+        });
+
+        // Phase 6: Financial Accountability & Autonomous SLA Management
+        Route::prefix('finance')->middleware(['municipality.scope', 'permission:finance.view'])->group(function () {
+            Route::get('/dashboard', [FinanceController::class, 'dashboard'])->name('finance.dashboard');
+            Route::get('/budgets', [FinanceController::class, 'budgets'])->name('finance.budgets');
+            Route::post('/budgets', [FinanceController::class, 'storeBudget'])->name('finance.budgets.store');
+            Route::post('/budgets/{budget}/approve', [FinanceController::class, 'approveBudget'])->name('finance.budgets.approve');
+            Route::get('/expenditures', [FinanceController::class, 'expenditures'])->name('finance.expenditures');
+            Route::post('/expenditures', [FinanceController::class, 'storeExpenditure'])->name('finance.expenditures.store');
+            Route::post('/expenditures/{expenditure}/approve', [FinanceController::class, 'approveExpenditure'])->name('finance.expenditures.approve');
+            Route::post('/expenditures/{expenditure}/pay', [FinanceController::class, 'markPaid'])->name('finance.expenditures.pay');
+        });
+
+        Route::prefix('sla')->middleware(['municipality.scope', 'permission:sla.view'])->group(function () {
+            Route::get('/dashboard', [SlaController::class, 'dashboard'])->name('sla.dashboard');
+            Route::get('/policies', [SlaController::class, 'policies'])->name('sla.policies');
+            Route::post('/policies', [SlaController::class, 'storePolicy'])->name('sla.policies.store');
+            Route::get('/escalations', [SlaController::class, 'escalations'])->name('sla.escalations');
+            Route::post('/trackings/{tracking}/pause', [SlaController::class, 'pauseTracking'])->name('sla.trackings.pause');
         });
     });
 });

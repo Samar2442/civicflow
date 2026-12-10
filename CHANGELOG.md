@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0] - 2026-12-10
+### Added
+- Phase 5: Field Inspections (`inspections`, `inspection_evidence`, `inspection_status_history`), Contractor Registry & Performance (`contractors`, `contractor_documents`, `contractor_performance`, `contractor_performance_history`), Work Orders (`work_orders`, `work_order_status_history`, `work_order_approvals`, `work_order_evidence`), separation-of-duties policies, and rework verification loop.
+- Phase 6: Ledger-backed Financial Accountability (`budget_categories`, `budgets`, `budget_transactions`, `expenditures`, `financial_approvals`), Autonomous SLA Engine (`sla_policies`, `municipal_holidays`, `sla_trackings`, `sla_events`, `sla_escalations`, `sla_exceptions`), `EvaluateSlaDeadlinesJob` scheduled every 5 minutes, `CivicFlowOperationalNotification`, and Unified Operational Accountability Timeline.
+
 ## [0.3.0] - 2026-12-10
 ### Added
 - Phase 3: Citizen Incident Intake & Evidence Management (`incident_categories`, `incident_sequences`, `incidents`, `incident_reports`, `incident_evidence`, `incident_status_history`, `incident_comments`, `incident_assignments`, `incident_feedback`), `IncidentPolicy`, `IncidentLifecycleService`, `IncidentEvidenceService`, `IncidentService`, Citizen & Staff portals.

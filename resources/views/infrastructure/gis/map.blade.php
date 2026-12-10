@@ -6,30 +6,40 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <style>
-    #gis-map { height: 620px; width: 100%; border-radius: 0.375rem; }
+    #gis-map { height: 640px; width: 100%; border-radius: 12px; }
+    .cf-gis-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.78rem; color: var(--cf-slate); }
+    .cf-legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
 </style>
 @endpush
 
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div>
-        <h3 class="fw-bold mb-0">Infrastructure GIS Digital Twin</h3>
-        <p class="text-muted mb-0">Interactive spatial registry (WGS84 / SRID 4326)</p>
+        <h2 class="cf-page-title">Infrastructure GIS Digital Twin</h2>
+        <p class="cf-page-subtitle">Spatial asset registry (WGS84 / SRID 4326) with live condition telemetry</p>
     </div>
-    <div class="btn-group btn-group-sm" role="group">
-        <button type="button" id="btn-view-map" class="btn btn-primary active">Map View</button>
-        <button type="button" id="btn-view-list" class="btn btn-outline-primary">List View</button>
+    <div class="d-flex align-items-center gap-3">
+        <div class="cf-gis-legend d-none d-xl-flex">
+            <span><span class="cf-legend-dot" style="background:#16A36A;"></span>Excellent</span>
+            <span><span class="cf-legend-dot" style="background:#315EFB;"></span>Good</span>
+            <span><span class="cf-legend-dot" style="background:#E9A23B;"></span>Fair / Poor</span>
+            <span><span class="cf-legend-dot" style="background:#E05252;"></span>Critical</span>
+        </div>
+        <div class="btn-group btn-group-sm" role="group">
+            <button type="button" id="btn-view-map" class="btn btn-primary active">Map View</button>
+            <button type="button" id="btn-view-list" class="btn btn-outline-secondary">List View</button>
+        </div>
     </div>
 </div>
 
 <div class="card p-3 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-md-3">
-            <label class="form-label small text-muted mb-1">Search Asset</label>
+            <label class="form-label small mb-1">Search Asset</label>
             <input type="text" id="filter-search" class="form-control form-control-sm" placeholder="Code, name, address...">
         </div>
         <div class="col-md-3">
-            <label class="form-label small text-muted mb-1">Category</label>
+            <label class="form-label small mb-1">Category</label>
             <select id="filter-category" class="form-select form-select-sm">
                 <option value="">All Categories</option>
                 @foreach($categories as $cat)
@@ -38,7 +48,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-muted mb-1">Ward</label>
+            <label class="form-label small mb-1">Ward</label>
             <select id="filter-ward" class="form-select form-select-sm">
                 <option value="">All Wards</option>
                 @foreach($wards as $ward)
@@ -47,7 +57,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-muted mb-1">Condition</label>
+            <label class="form-label small mb-1">Condition</label>
             <select id="filter-condition" class="form-select form-select-sm">
                 <option value="">All Conditions</option>
                 @foreach($conditions as $cond)
@@ -65,25 +75,16 @@
 <div class="row g-3">
     <div class="col-lg-8">
         <div id="map-container" class="card p-2 position-relative">
-            <div id="gis-loading" class="position-absolute top-50 start-50 translate-middle badge bg-dark p-2 d-none" style="z-index: 1000;">
-                Loading GIS assets...
+            <div id="gis-loading" class="position-absolute top-50 start-50 translate-middle bg-white border shadow-sm rounded-pill px-3 py-2 small d-none" style="z-index: 1000;">
+                <span class="spinner-border spinner-border-sm text-primary me-1"></span> Loading GIS assets...
             </div>
             <div id="gis-map"></div>
         </div>
 
         <div id="list-container" class="card p-3 d-none">
             <div class="table-responsive">
-                <table class="table table-sm align-middle">
-                    <thead>
-                        <tr>
-                            <th>Asset ID</th>
-                            <th>Name</th>
-                            <th>Category</th>
-                            <th>Ward</th>
-                            <th>Condition</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Asset ID</th><th>Name</th><th>Category</th><th>Ward</th><th>Condition</th><th>Action</th></tr></thead>
                     <tbody id="gis-list-body"></tbody>
                 </table>
             </div>
@@ -92,24 +93,25 @@
 
     <div class="col-lg-4">
         <div class="card p-4 h-100">
-            <h5 class="fw-bold mb-3">Asset Detail Panel</h5>
-            <div id="asset-detail-empty" class="text-muted small">
-                Select any marker on the GIS map to inspect asset condition, department responsibility, inspection dates, and nearby context.
+            <h5 class="cf-section-title mb-3">Asset Detail Drawer</h5>
+            <div id="asset-detail-empty" class="cf-text-slate small py-4 text-center">
+                <i class="bi bi-cursor fs-3 d-block mb-2 text-muted"></i>
+                Select any marker on the GIS map to inspect asset condition, department responsibility, and inspection schedule.
             </div>
             <div id="asset-detail-panel" class="d-none small">
-                <div class="mb-2">
+                <div class="d-flex flex-wrap gap-1 mb-2">
                     <span id="detail-code" class="badge bg-dark"></span>
-                    <span id="detail-condition" class="badge"></span>
-                    <span id="detail-status" class="badge bg-secondary"></span>
+                    <span id="detail-condition" class="badge text-white"></span>
+                    <span id="detail-status" class="badge bg-light text-dark border"></span>
                 </div>
                 <h5 id="detail-name" class="fw-bold mb-1"></h5>
-                <p id="detail-category" class="text-muted mb-3"></p>
+                <p id="detail-category" class="cf-text-slate mb-3"></p>
                 <dl class="row mb-3">
-                    <dt class="col-5">Ward</dt><dd class="col-7" id="detail-ward"></dd>
-                    <dt class="col-5">Department</dt><dd class="col-7" id="detail-department"></dd>
-                    <dt class="col-5">Last Inspection</dt><dd class="col-7" id="detail-last-insp"></dd>
-                    <dt class="col-5">Next Inspection</dt><dd class="col-7" id="detail-next-insp"></dd>
-                    <dt class="col-5">Address</dt><dd class="col-7" id="detail-address"></dd>
+                    <dt class="col-5 cf-text-slate">Ward</dt><dd class="col-7" id="detail-ward"></dd>
+                    <dt class="col-5 cf-text-slate">Department</dt><dd class="col-7" id="detail-department"></dd>
+                    <dt class="col-5 cf-text-slate">Last Inspection</dt><dd class="col-7" id="detail-last-insp"></dd>
+                    <dt class="col-5 cf-text-slate">Next Inspection</dt><dd class="col-7" id="detail-next-insp"></dd>
+                    <dt class="col-5 cf-text-slate">Address</dt><dd class="col-7" id="detail-address"></dd>
                 </dl>
                 <a id="detail-link" href="#" class="btn btn-primary btn-sm w-100">Open Complete Asset Details</a>
             </div>
@@ -126,8 +128,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const endpoint = @json(route('infrastructure.gis.assets'));
     const map = L.map('gis-map').setView([40.7145, -74.0030], 13);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
     }).addTo(map);
 
     const clusterGroup = L.markerClusterGroup();
@@ -135,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const loadingEl = document.getElementById('gis-loading');
     const listBody = document.getElementById('gis-list-body');
+    const conditionColors = { excellent: '#16A36A', good: '#315EFB', fair: '#E9A23B', poor: '#E9A23B', critical: '#E05252' };
 
     const showAssetDetail = (asset) => {
         document.getElementById('asset-detail-empty').classList.add('d-none');
@@ -142,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('detail-code').textContent = asset.asset_code;
         const condEl = document.getElementById('detail-condition');
         condEl.textContent = asset.condition_label;
-        condEl.style.backgroundColor = asset.condition_color;
+        condEl.style.backgroundColor = conditionColors[asset.condition] || '#315EFB';
         document.getElementById('detail-status').textContent = asset.status_label;
         document.getElementById('detail-name').textContent = asset.name;
         document.getElementById('detail-category').textContent = asset.category || '';
@@ -157,32 +161,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadAssets = async () => {
         loadingEl.classList.remove('d-none');
         const params = new URLSearchParams();
-        const search = document.getElementById('filter-search').value.trim();
-        const category = document.getElementById('filter-category').value;
-        const ward = document.getElementById('filter-ward').value;
-        const condition = document.getElementById('filter-condition').value;
-
-        if (search) params.set('search', search);
-        if (category) params.set('category_id', category);
-        if (ward) params.set('ward_id', ward);
-        if (condition) params.set('condition', condition);
-
-        const res = await fetch(`${endpoint}?${params.toString()}`, {
-            headers: { 'Accept': 'application/json' }
+        ['search', 'category', 'ward', 'condition'].forEach((k) => {
+            const val = document.getElementById(`filter-${k}`).value.trim();
+            if (val) params.set(k === 'category' ? 'category_id' : (k === 'ward' ? 'ward_id' : k), val);
         });
+
+        const res = await fetch(`${endpoint}?${params.toString()}`, { headers: { 'Accept': 'application/json' } });
         const data = await res.json();
         loadingEl.classList.add('d-none');
 
         clusterGroup.clearLayers();
         listBody.innerHTML = '';
-
         const bounds = [];
+
         data.assets.forEach((asset) => {
+            const color = conditionColors[asset.condition] || '#315EFB';
             const icon = L.divIcon({
                 className: 'civicflow-marker',
-                html: `<div style="width:18px;height:18px;border-radius:50%;background:${asset.condition_color};border:3px solid ${asset.category_color};box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>`,
-                iconSize: [18, 18],
-                iconAnchor: [9, 9],
+                html: `<div style="width:16px;height:16px;border-radius:50%;background:${color};border:3px solid #FFFFFF;box-shadow:0 2px 6px rgba(23,43,77,0.35);"></div>`,
+                iconSize: [16, 16],
+                iconAnchor: [8, 8],
             });
 
             const marker = L.marker([asset.latitude, asset.longitude], { icon });
@@ -193,26 +191,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><code>${asset.asset_code}</code></td>
-                <td>${asset.name}</td>
+                <td class="fw-medium">${asset.name}</td>
                 <td>${asset.category || ''}</td>
                 <td>${asset.ward || ''}</td>
-                <td><span class="badge" style="background:${asset.condition_color}">${asset.condition_label}</span></td>
+                <td><span class="badge text-white" style="background:${color}">${asset.condition_label}</span></td>
                 <td><a href="${asset.url}" class="btn btn-sm btn-outline-primary">Details</a></td>
             `;
             listBody.appendChild(tr);
         });
 
-        if (bounds.length > 0) {
-            map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
-        }
+        if (bounds.length > 0) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
     };
 
     document.getElementById('btn-apply-filters').addEventListener('click', loadAssets);
     document.getElementById('btn-reset-filters').addEventListener('click', () => {
-        document.getElementById('filter-search').value = '';
-        document.getElementById('filter-category').value = '';
-        document.getElementById('filter-ward').value = '';
-        document.getElementById('filter-condition').value = '';
+        ['search', 'category', 'ward', 'condition'].forEach((k) => document.getElementById(`filter-${k}`).value = '');
         loadAssets();
     });
 

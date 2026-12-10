@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             MunicipalityStructureSeeder::class,
             AssetCategorySeeder::class,
             IncidentCategorySeeder::class,
+            BudgetCategorySeeder::class,
+            SlaPolicySeeder::class,
             DemoInfrastructureSeeder::class,
         ]);
     }

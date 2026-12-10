@@ -4,178 +4,268 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'CIVICFLOW') — Municipal Infrastructure & Accountability</title>
+    <title>@yield('title', 'CIVICFLOW') — Intelligent Municipal Infrastructure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #f4f6f9; }
-        .navbar-brand { font-weight: 700; letter-spacing: 0.04em; }
-        .card { border: none; box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.06); }
-        .sidebar-nav .nav-link { color: #334155; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.92rem; }
-        .sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active { background-color: #e9ecef; color: #0d6efd; font-weight: 600; }
-        .bg-orange { background-color: #fd7e14 !important; }
-    </style>
+    <link href="{{ asset('css/design-system/app.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-    <div class="container-fluid px-4">
-        <a class="navbar-brand" href="{{ route('home') }}">CIVICFLOW</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto">
-                @auth
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
-                    </li>
-                    @if(auth()->user()->requiresMfa())
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('mfa.setup') }}">
-                                MFA Security
-                                @if(auth()->user()->mfa_enabled)
-                                    <span class="badge bg-success ms-1">Enabled</span>
-                                @else
-                                    <span class="badge bg-warning text-dark ms-1">Recommended</span>
-                                @endif
-                            </a>
-                        </li>
-                    @endif
-                @endauth
-            </ul>
-            <ul class="navbar-nav ms-auto align-items-center">
-                @auth
-                    <li class="nav-item me-3 text-light small">
-                        <strong>{{ auth()->user()->name }}</strong>
-                        @if($role = auth()->user()->primaryRoleSlug())
-                            <span class="badge bg-info text-dark ms-1">{{ $role->label() }}</span>
-                        @endif
-                    </li>
-                    <li class="nav-item">
-                        <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-light btn-sm">Sign Out</button>
-                        </form>
-                    </li>
-                @else
-                    <li class="nav-item me-2">
-                        <a class="nav-link" href="{{ route('login') }}">Sign In</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-primary btn-sm" href="{{ route('register') }}">Citizen Register</a>
-                    </li>
-                @endauth
-            </ul>
-        </div>
-    </div>
-</nav>
+@auth
+<div class="cf-app-shell">
+    <div id="cf-sidebar-backdrop" class="cf-sidebar-backdrop"></div>
 
-<div class="container-fluid">
-    <div class="row">
-        @auth
-            <aside class="col-lg-2 col-md-3 bg-white border-end min-vh-100 py-3 px-3 d-none d-md-block">
-                <div class="text-uppercase text-muted fw-semibold small mb-2 px-2">Workspace</div>
-                <nav class="nav flex-column sidebar-nav gap-1 mb-4">
-                    <a class="nav-link {{ request()->routeIs('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-                        <i class="bi bi-speedometer2 me-2"></i>Role Console
+    <aside id="cf-sidebar" class="cf-sidebar" aria-label="Primary Navigation">
+        <div class="cf-sidebar-header">
+            <a href="{{ route('home') }}" class="cf-brand">
+                <span class="cf-brand-mark"><i class="bi bi-layers-half"></i></span>
+                <span class="cf-brand-text">CIVICFLOW</span>
+            </a>
+            <button type="button" id="cf-sidebar-collapse" class="btn btn-sm btn-outline-secondary d-none d-lg-inline-flex border-0" title="Collapse sidebar" aria-label="Toggle sidebar">
+                <i class="bi bi-layout-sidebar"></i>
+            </button>
+        </div>
+
+        <div class="cf-sidebar-body">
+            <div class="cf-nav-group-title">Overview</div>
+            <a class="cf-nav-link {{ request()->routeIs('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                <i class="bi bi-speedometer2"></i><span class="cf-nav-label">Role Console</span>
+            </a>
+
+            @if(auth()->user()->hasPermission('asset.view'))
+                <div class="cf-nav-group-title">Infrastructure</div>
+                <a class="cf-nav-link {{ request()->routeIs('infrastructure.dashboard') ? 'active' : '' }}" href="{{ route('infrastructure.dashboard') }}">
+                    <i class="bi bi-grid-1x2"></i><span class="cf-nav-label">Infrastructure Hub</span>
+                </a>
+                <a class="cf-nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}" href="{{ route('assets.index') }}">
+                    <i class="bi bi-hdd-stack"></i><span class="cf-nav-label">Asset Registry</span>
+                </a>
+                <a class="cf-nav-link {{ request()->routeIs('infrastructure.gis*') ? 'active' : '' }}" href="{{ route('infrastructure.gis') }}">
+                    <i class="bi bi-map"></i><span class="cf-nav-label">GIS Digital Twin</span>
+                </a>
+                <a class="cf-nav-link {{ request()->routeIs('infrastructure.reports') ? 'active' : '' }}" href="{{ route('infrastructure.reports') }}">
+                    <i class="bi bi-bar-chart-line"></i><span class="cf-nav-label">Asset Reports</span>
+                </a>
+            @endif
+
+            @if(auth()->user()->hasPermission('incident.report') || auth()->user()->hasPermission('incident.view'))
+                <div class="cf-nav-group-title">Incidents & Intelligence</div>
+                @if(auth()->user()->hasPermission('incident.report'))
+                    <a class="cf-nav-link {{ request()->routeIs('citizen.incidents.create') ? 'active' : '' }}" href="{{ route('citizen.incidents.create') }}">
+                        <i class="bi bi-plus-circle"></i><span class="cf-nav-label">Report an Issue</span>
                     </a>
-                    @if(auth()->user()->hasPermission('incident.report'))
-                        <a class="nav-link {{ request()->routeIs('citizen.incidents.create') ? 'active' : '' }}" href="{{ route('citizen.incidents.create') }}">
-                            <i class="bi bi-exclamation-triangle me-2"></i>Report an Issue
-                        </a>
-                        <a class="nav-link {{ request()->routeIs('citizen.incidents.index') || request()->routeIs('citizen.incidents.show') ? 'active' : '' }}" href="{{ route('citizen.incidents.index') }}">
-                            <i class="bi bi-list-check me-2"></i>My Incidents
-                        </a>
-                    @endif
-                    @if(auth()->user()->hasPermission('incident.view'))
-                        <a class="nav-link {{ request()->routeIs('staff.incidents.index') || request()->routeIs('staff.incidents.show') ? 'active' : '' }}" href="{{ route('staff.incidents.index') }}">
-                            <i class="bi bi-inbox me-2"></i>Incident Queue
-                        </a>
-                        <a class="nav-link {{ request()->routeIs('staff.incidents.map') ? 'active' : '' }}" href="{{ route('staff.incidents.map') }}">
-                            <i class="bi bi-pin-map me-2"></i>Incident Map
-                        </a>
-                        <a class="nav-link {{ request()->routeIs('staff.incidents.history') ? 'active' : '' }}" href="{{ route('staff.incidents.history') }}">
-                            <i class="bi bi-clock-history me-2"></i>Incident History
-                        </a>
-                    @endif
-                    @if(auth()->user()->hasPermission('incident.review_duplicates'))
-                        <a class="nav-link {{ request()->routeIs('staff.duplicates.*') ? 'active' : '' }}" href="{{ route('staff.duplicates.index') }}">
-                            <i class="bi bi-intersect me-2"></i>Duplicate Review
-                        </a>
-                    @endif
-                    @if(auth()->user()->hasPermission('risk.view'))
-                        <a class="nav-link {{ request()->routeIs('staff.risk.*') ? 'active' : '' }}" href="{{ route('staff.risk.queue') }}">
-                            <i class="bi bi-shield-exclamation me-2"></i>Risk Priority Queue
-                        </a>
-                    @endif
-                    @if(auth()->user()->hasPermission('asset.view'))
-                        <a class="nav-link {{ request()->routeIs('infrastructure.dashboard') ? 'active' : '' }}" href="{{ route('infrastructure.dashboard') }}">
-                            <i class="bi bi-grid-1x2 me-2"></i>Infrastructure Hub
-                        </a>
-                        <a class="nav-link {{ request()->routeIs('assets.index') ? 'active' : '' }}" href="{{ route('assets.index') }}">
-                            <i class="bi bi-hdd-stack me-2"></i>Asset Registry
-                        </a>
-                        @if(auth()->user()->hasPermission('asset.manage'))
-                            <a class="nav-link {{ request()->routeIs('assets.create') ? 'active' : '' }}" href="{{ route('assets.create') }}">
-                                <i class="bi bi-plus-circle me-2"></i>Add New Asset
-                            </a>
+                    <a class="cf-nav-link {{ request()->routeIs('citizen.incidents.index') || request()->routeIs('citizen.incidents.show') ? 'active' : '' }}" href="{{ route('citizen.incidents.index') }}">
+                        <i class="bi bi-list-check"></i><span class="cf-nav-label">My Incidents</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('incident.view'))
+                    <a class="cf-nav-link {{ request()->routeIs('staff.incidents.*') ? 'active' : '' }}" href="{{ route('staff.incidents.index') }}">
+                        <i class="bi bi-inbox"></i><span class="cf-nav-label">Incident Queue</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('incident.review_duplicates'))
+                    <a class="cf-nav-link {{ request()->routeIs('staff.duplicates.*') ? 'active' : '' }}" href="{{ route('staff.duplicates.index') }}">
+                        <i class="bi bi-intersect"></i><span class="cf-nav-label">Duplicate Review</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('risk.view'))
+                    <a class="cf-nav-link {{ request()->routeIs('staff.risk.*') ? 'active' : '' }}" href="{{ route('staff.risk.queue') }}">
+                        <i class="bi bi-shield-exclamation"></i><span class="cf-nav-label">Risk Priority Queue</span>
+                    </a>
+                @endif
+            @endif
+
+            @if(auth()->user()->hasPermission('inspection.create') || auth()->user()->hasPermission('work_order.view') || auth()->user()->hasPermission('work_order.view_assigned') || auth()->user()->hasPermission('contractor.view'))
+                <div class="cf-nav-group-title">Operations</div>
+                @if(auth()->user()->hasPermission('inspection.create') || auth()->user()->hasPermission('inspection.review'))
+                    <a class="cf-nav-link {{ request()->routeIs('operations.inspections.*') ? 'active' : '' }}" href="{{ route('operations.inspections.index') }}">
+                        <i class="bi bi-clipboard2-check"></i><span class="cf-nav-label">Field Inspections</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('work_order.view') || auth()->user()->hasPermission('work_order.view_assigned'))
+                    <a class="cf-nav-link {{ request()->routeIs('operations.work-orders.*') ? 'active' : '' }}" href="{{ route('operations.work-orders.index') }}">
+                        <i class="bi bi-wrench-adjustable"></i><span class="cf-nav-label">Work Orders</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('contractor.view'))
+                    <a class="cf-nav-link {{ request()->routeIs('operations.contractors.*') ? 'active' : '' }}" href="{{ route('operations.contractors.index') }}">
+                        <i class="bi bi-building-gear"></i><span class="cf-nav-label">Contractors</span>
+                    </a>
+                @endif
+            @endif
+
+            @if(auth()->user()->hasPermission('finance.view') || auth()->user()->hasPermission('sla.view'))
+                <div class="cf-nav-group-title">Finance & SLA</div>
+                @if(auth()->user()->hasPermission('finance.view'))
+                    <a class="cf-nav-link {{ request()->routeIs('finance.*') ? 'active' : '' }}" href="{{ route('finance.dashboard') }}">
+                        <i class="bi bi-cash-stack"></i><span class="cf-nav-label">Financials & Budgets</span>
+                    </a>
+                @endif
+                @if(auth()->user()->hasPermission('sla.view'))
+                    <a class="cf-nav-link {{ request()->routeIs('sla.*') ? 'active' : '' }}" href="{{ route('sla.dashboard') }}">
+                        <i class="bi bi-stopwatch"></i><span class="cf-nav-label">SLA & Escalations</span>
+                    </a>
+                @endif
+            @endif
+
+            @if(auth()->user()->requiresMfa())
+                <div class="cf-nav-group-title">Security</div>
+                <a class="cf-nav-link {{ request()->routeIs('mfa.*') ? 'active' : '' }}" href="{{ route('mfa.setup') }}">
+                    <i class="bi bi-shield-lock"></i>
+                    <span class="cf-nav-label">
+                        MFA Security
+                        @if(auth()->user()->mfa_enabled)
+                            <span class="badge bg-success-subtle text-success ms-1">On</span>
                         @endif
-                        <a class="nav-link {{ request()->routeIs('infrastructure.gis*') ? 'active' : '' }}" href="{{ route('infrastructure.gis') }}">
-                            <i class="bi bi-map me-2"></i>GIS Digital Twin
-                        </a>
-                        <a class="nav-link {{ request()->routeIs('infrastructure.inspections.*') ? 'active' : '' }}" href="{{ route('infrastructure.inspections.index') }}">
-                            <i class="bi bi-clipboard-check me-2"></i>Inspection History
-                        </a>
-                        <a class="nav-link {{ request()->routeIs('infrastructure.maintenance.*') ? 'active' : '' }}" href="{{ route('infrastructure.maintenance.index') }}">
-                            <i class="bi bi-tools me-2"></i>Maintenance History
-                        </a>
-                        <a class="nav-link {{ request()->routeIs('infrastructure.categories.*') ? 'active' : '' }}" href="{{ route('infrastructure.categories.index') }}">
-                            <i class="bi bi-tags me-2"></i>Asset Categories
-                        </a>
-                        <a class="nav-link {{ request()->routeIs('infrastructure.reports') ? 'active' : '' }}" href="{{ route('infrastructure.reports') }}">
-                            <i class="bi bi-bar-chart-line me-2"></i>Asset Reports
-                        </a>
-                    @endif
+                    </span>
+                </a>
+            @endif
+        </div>
+    </aside>
+
+    <div class="cf-main-wrapper">
+        <header class="cf-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" id="cf-mobile-toggle" class="btn btn-sm btn-outline-secondary d-lg-none" aria-label="Open menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <nav aria-label="breadcrumb" class="d-none sm:block d-sm-block">
+                    <ol class="breadcrumb mb-0 small">
+                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-decoration-none cf-text-slate">CIVICFLOW</a></li>
+                        <li class="breadcrumb-item active fw-semibold cf-text-navy" aria-current="page">@yield('title', 'Workspace')</li>
+                    </ol>
                 </nav>
-            </aside>
-        @endauth
-        <main class="@auth col-lg-10 col-md-9 @else col-12 @endauth px-4 py-4">
-    @if(session('status'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('status') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    @if(session('recovery_codes'))
-        <div class="alert alert-warning">
-            <h6 class="fw-bold mb-2">Save Your MFA Recovery Codes</h6>
-            <p class="small mb-2">Store these one-time recovery codes securely. They will not be shown again:</p>
-            <div class="d-flex flex-wrap gap-2">
-                @foreach(session('recovery_codes') as $code)
-                    <code class="bg-white px-2 py-1 rounded border">{{ $code }}</code>
-                @endforeach
             </div>
-        </div>
-    @endif
 
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+            <div class="d-flex align-items-center gap-3">
+                @if(auth()->user()->hasPermission('incident.view'))
+                    <form action="{{ route('staff.incidents.index') }}" method="GET" class="cf-search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="search" name="search" class="form-control form-control-sm" placeholder="Search incidents (CVF-...)">
+                    </form>
+                @endif
 
-    @yield('content')
+                {{-- Notification Center --}}
+                @php $unreadNotifications = auth()->user()->unreadNotifications()->limit(5)->get(); @endphp
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary position-relative" type="button" data-bs-toggle="dropdown" aria-label="Notifications">
+                        <i class="bi bi-bell"></i>
+                        @if($unreadNotifications->count() > 0)
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">
+                                {{ $unreadNotifications->count() }}
+                            </span>
+                        @endif
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow-sm border p-2" style="width: 310px;">
+                        <div class="fw-semibold small px-2 py-1 border-bottom">Notifications</div>
+                        @forelse($unreadNotifications as $notif)
+                            <a href="{{ $notif->data['action_url'] ?? route('dashboard') }}" class="dropdown-item rounded py-2 small text-wrap">
+                                <div class="fw-semibold">{{ $notif->data['title'] ?? 'Notification' }}</div>
+                                <div class="cf-text-slate">{{ $notif->data['message'] ?? '' }}</div>
+                            </a>
+                        @empty
+                            <div class="px-2 py-3 text-center small cf-text-slate">All caught up. No unread alerts.</div>
+                        @endforelse
+                    </div>
+                </div>
+
+                {{-- Profile Menu --}}
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;font-size:0.75rem;">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </span>
+                        <span class="d-none d-md-inline fw-medium">{{ auth()->user()->name }}</span>
+                        @if($role = auth()->user()->primaryRoleSlug())
+                            <span class="badge bg-primary-subtle text-primary d-none d-xl-inline">{{ $role->label() }}</span>
+                        @endif
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow-sm border">
+                        <div class="px-3 py-2 border-bottom small">
+                            <div class="fw-semibold">{{ auth()->user()->name }}</div>
+                            <div class="cf-text-slate">{{ auth()->user()->email }}</div>
+                        </div>
+                        <a class="dropdown-item small" href="{{ route('public.transparency') }}"><i class="bi bi-globe me-2"></i>Public Transparency</a>
+                        <div class="dropdown-divider"></div>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item small text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="cf-main-content cf-animate-enter">
+            @if($errors->any())
+                <div class="alert alert-danger border-0 shadow-sm mb-4">
+                    <ul class="mb-0 small">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @if(session('recovery_codes'))
+                <div class="alert alert-warning border-0 shadow-sm mb-4">
+                    <h6 class="fw-bold mb-2">Save Your MFA Recovery Codes</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach(session('recovery_codes') as $code)
+                            <code>{{ $code }}</code>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @yield('content')
         </main>
     </div>
 </div>
+@else
+<header class="bg-white border-bottom sticky-top">
+    <div class="container py-3 d-flex justify-content-between align-items-center">
+        <a href="{{ route('home') }}" class="cf-brand">
+            <span class="cf-brand-mark"><i class="bi bi-layers-half"></i></span>
+            <span>CIVICFLOW</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="{{ route('public.transparency') }}" class="text-decoration-none cf-text-slate small fw-medium d-none d-sm-inline">Public Expenditure</a>
+            <a href="{{ route('login') }}" class="btn btn-outline-secondary btn-sm">Sign In</a>
+            <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Citizen Register</a>
+        </div>
+    </div>
+</header>
+<main class="cf-animate-enter">
+    @if($errors->any())
+        <div class="container pt-4">
+            <div class="alert alert-danger border-0 shadow-sm">
+                <ul class="mb-0 small">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+    @yield('content')
+</main>
+@endauth
+
+<div id="cf-toast-container" class="cf-toast-container" aria-live="polite">
+    @if(session('status'))
+        <div class="cf-toast is-success cf-animate-enter" data-autohide="true">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div>{{ session('status') }}</div>
+        </div>
+    @endif
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('js/app-shell.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

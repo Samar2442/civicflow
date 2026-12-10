@@ -155,16 +155,21 @@
             </div>
         @endcan
 
-        {{-- Status History --}}
+        {{-- Unified Operational Accountability Timeline --}}
         <div class="card p-4">
-            <h5 class="fw-bold mb-3">Status History</h5>
-            @foreach($incident->statusHistory as $hist)
+            <h5 class="fw-bold mb-3">Operational Accountability Timeline</h5>
+            @forelse($timeline as $event)
                 <div class="border-bottom py-2 small">
-                    <div class="fw-semibold">{{ $hist->new_status->label() }}</div>
-                    <div class="text-muted">{{ $hist->recorded_at->format('Y-m-d H:i') }} &bull; {{ $hist->actor?->name ?? 'System' }}</div>
-                    @if($hist->reason)<div>{{ $hist->reason }}</div>@endif
+                    <div class="d-flex justify-content-between">
+                        <span class="badge bg-light text-dark border">{{ $event['stage'] }}</span>
+                        <span class="text-muted">{{ $event['timestamp']?->format('Y-m-d H:i') }}</span>
+                    </div>
+                    <div class="fw-semibold mt-1">{{ $event['title'] }}</div>
+                    <div class="text-muted">{{ $event['actor'] }} @if($event['details']) &bull; {{ $event['details'] }} @endif</div>
                 </div>
-            @endforeach
+            @empty
+                <p class="text-muted small mb-0">No events recorded.</p>
+            @endforelse
         </div>
     </div>
 </div>

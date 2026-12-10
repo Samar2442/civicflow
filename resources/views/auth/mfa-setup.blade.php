@@ -2,12 +2,12 @@
 @section('title', 'MFA Security Setup')
 
 @section('content')
-<div class="row justify-content-center mt-4">
-    <div class="col-md-6">
+<div class="row justify-content-center py-3">
+    <div class="col-md-6 col-lg-5">
         <div class="card p-4">
-            <h4 class="fw-bold mb-3">Two-Factor Authentication (TOTP MFA)</h4>
+            <h4 class="fw-bold mb-2">Two-Factor Authentication (TOTP MFA)</h4>
             @if($user->mfa_enabled)
-                <div class="alert alert-success">MFA is currently <strong>enabled</strong> on your account.</div>
+                <div class="alert alert-success border-0">MFA is currently <strong>enabled</strong> on your account.</div>
                 <form method="POST" action="{{ route('mfa.disable') }}">
                     @csrf
                     <div class="mb-3">
@@ -17,9 +17,9 @@
                     <button type="submit" class="btn btn-danger">Disable MFA</button>
                 </form>
             @else
-                <p class="text-muted">Scan this QR code with Google Authenticator, Authy, or 1Password, then enter the 6-digit code.</p>
-                <div class="text-center my-3">{!! $qrSvg !!}</div>
-                <p class="small text-center text-muted">Manual Secret: <code>{{ $secret }}</code></p>
+                <p class="small cf-text-slate">Scan this QR code with Google Authenticator or Authy, then enter the 6-digit code.</p>
+                <div class="text-center p-3 bg-light rounded border my-3">{!! $qrSvg !!}</div>
+                <p class="small text-center cf-text-slate">Manual Secret: <code>{{ $secret }}</code></p>
                 <form method="POST" action="{{ route('mfa.enable') }}">
                     @csrf
                     <div class="mb-3">
