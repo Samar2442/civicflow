@@ -41,4 +41,15 @@ class AssetFactory extends Factory
             'is_public' => true,
         ];
     }
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (Asset $asset): void {
+            $asset->location = DB::raw(sprintf(
+                'ST_SRID(POINT(%.7F, %.7F), 4326)',
+                (float) $asset->longitude,
+                (float) $asset->latitude
+            ));
+        });
+    }
 }

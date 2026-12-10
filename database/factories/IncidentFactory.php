@@ -38,4 +38,15 @@ class IncidentFactory extends Factory
             'submitted_at' => now(),
         ];
     }
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (Incident $incident): void {
+            $incident->location = DB::raw(sprintf(
+                'ST_SRID(POINT(%.7F, %.7F), 4326)',
+                (float) $incident->longitude,
+                (float) $incident->latitude
+            ));
+        });
+    }
 }

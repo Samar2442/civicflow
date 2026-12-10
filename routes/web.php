@@ -3,6 +3,11 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Incidents\CitizenIncidentController;
+use App\Http\Controllers\Incidents\DuplicateReviewController;
+use App\Http\Controllers\Incidents\IncidentEvidenceController;
+use App\Http\Controllers\Incidents\RiskAssessmentController;
+use App\Http\Controllers\Incidents\StaffIncidentController;
 use App\Http\Controllers\Infrastructure\AssetCategoryController;
 use App\Http\Controllers\Infrastructure\AssetController;
 use App\Http\Controllers\Infrastructure\AssetDocumentController;
@@ -117,6 +122,81 @@ Route::middleware('auth')->group(function () {
                 ->name('assets.documents.store');
             Route::get('/assets/{asset}/documents/{document}/download', [AssetDocumentController::class, 'download'])
                 ->name('assets.documents.download');
+        });
+
+        // Phase 3: Citizen Incident Portal
+        Route::prefix('citizen/incidents')->middleware(['municipality.scope'])->group(function () {
+            Route::get('/', [CitizenIncidentController::class, 'index'])
+                ->middleware('permission:incident.view_own')
+                ->name('citizen.incidents.index');
+            Route::get('/report', [CitizenIncidentController::class, 'create'])
+                ->middleware('permission:incident.report')
+                ->name('citizen.incidents.create');
+            Route::post('/', [CitizenIncidentController::class, 'store'])
+                ->middleware('permission:incident.report')
+                ->name('citizen.incidents.store');
+            Route::get('/{incident}', [CitizenIncidentController::class, 'show'])
+                ->name('citizen.incidents.show');
+            Route::post('/{incident}/evidence', [CitizenIncidentController::class, 'uploadEvidence'])
+                ->name('citizen.incidents.evidence.store');
+            Route::post('/{incident}/comments', [CitizenIncidentController::class, 'submitComment'])
+                ->name('citizen.incidents.comments.store');
+            Route::post('/{incident}/withdraw', [CitizenIncidentController::class, 'withdraw'])
+                ->name('citizen.incidents.withdraw');
+            Route::post('/{incident}/feedback', [CitizenIncidentController::class, 'storeFeedback'])
+                ->middleware('permission:incident.submit_feedback')
+                ->name('citizen.incidents.feedback.store');
+        });
+
+        // Phase 3: Municipal Staff Incident Management
+        Route::prefix('incidents')->middleware(['municipality.scope', 'permission:incident.view'])->group(function () {
+            Route::get('/', [StaffIncidentController::class, 'index'])->name('staff.incidents.index');
+            Route::get('/map', [StaffIncidentController::class, 'map'])->name('staff.incidents.map');
+            Route::get('/history', [StaffIncidentController::class, 'history'])->name('staff.incidents.history');
+            Route::get('/{incident}', [StaffIncidentController::class, 'show'])->name('staff.incidents.show');
+            Route::post('/{incident}/transition', [StaffIncidentController::class, 'transition'])
+                ->middleware('permission:incident.validate')
+                ->name('staff.incidents.transition');
+            Route::post('/{incident}/assign', [StaffIncidentController::class, 'assign'])
+                ->middleware('permission:incident.assign')
+                ->name('staff.incidents.assign');
+            Route::post('/{incident}/comments', [StaffIncidentController::class, 'storeComment'])
+                ->name('staff.incidents.comments.store');
+        });
+
+        // Phase 4: Duplicate Detection Review & Dynamic Risk Scoring
+        Route::prefix('intelligence')->middleware(['municipality.scope'])->group(function () {
+            Route::get('/duplicates', [DuplicateReviewController::class, 'index'])
+                ->middleware('permission:incident.review_duplicates')
+                ->name('staff.duplicates.index');
+            Route::get('/duplicates/{candidate}', [DuplicateReviewController::class, 'show'])
+                ->middleware('permission:incident.review_duplicates')
+                ->name('staff.duplicates.show');
+            Route::post('/duplicates/{candidate}/review', [DuplicateReviewController::class, 'review'])
+                ->middleware('permission:incident.review_duplicates')
+                ->name('staff.duplicates.review');
+
+            Route::get('/risk-queue', [RiskAssessmentController::class, 'queue'])
+                ->middleware('permission:risk.view')
+                ->name('staff.risk.queue');
+            Route::get('/risk/{incident}', [RiskAssessmentController::class, 'show'])
+                ->middleware('permission:risk.view')
+                ->name('staff.risk.show');
+            Route::post('/risk/{incident}/reassess', [RiskAssessmentController::class, 'reassess'])
+                ->middleware('permission:incident.validate')
+                ->name('staff.risk.reassess');
+            Route::post('/risk/configuration', [RiskAssessmentController::class, 'updateConfiguration'])
+                ->middleware('permission:risk.configure')
+                ->name('staff.risk.configure');
+        });
+
+        // Private Incident Evidence Streaming & Deletion
+        Route::middleware(['municipality.scope'])->group(function () {
+            Route::get('/incident-evidence/{incident}/{evidence}', [IncidentEvidenceController::class, 'view'])
+                ->name('incidents.evidence.view');
+            Route::delete('/incident-evidence/{incident}/{evidence}', [IncidentEvidenceController::class, 'destroy'])
+                ->middleware('permission:incident.manage_evidence')
+                ->name('incidents.evidence.destroy');
         });
     });
 });

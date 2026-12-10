@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Incident extends Model
@@ -132,5 +133,25 @@ class Incident extends Model
     public function feedback(): HasMany
     {
         return $this->hasMany(IncidentFeedback::class);
+    }
+
+    public function duplicateCandidates(): HasMany
+    {
+        return $this->hasMany(DuplicateCandidate::class, 'incident_id')->orderByDesc('total_score');
+    }
+
+    public function riskAssessments(): HasMany
+    {
+        return $this->hasMany(RiskAssessment::class)->latest('assessed_at');
+    }
+
+    public function latestRiskAssessment(): HasOne
+    {
+        return $this->hasOne(RiskAssessment::class)->latestOfMany('assessed_at');
+    }
+
+    public function riskScoreHistory(): HasMany
+    {
+        return $this->hasMany(RiskScoreHistory::class)->latest('recorded_at');
     }
 }

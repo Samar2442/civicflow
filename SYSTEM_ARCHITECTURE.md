@@ -14,3 +14,9 @@ CIVICFLOW is implemented as a **Modular Monolith** on **Laravel 13** and **PHP 8
 ## Phase 2 Modules
 - **Infrastructure Registry**: `AssetService`, `AssetInspectionService`, `AssetMaintenanceService`, `AssetDocumentService`.
 - **GIS Digital Twin**: `GisService` (WGS84 / SRID 4326 spatial queries + `ST_Distance_Sphere` proximity search) + `Leaflet.js` & `MarkerCluster` frontend.
+
+## Phase 3 & Phase 4 Modules
+- **Incident Intake & Lifecycle**: `IncidentService`, `IncidentLifecycleService`, `IncidentEvidenceService`.
+- **Duplicate Detection**: `DuplicateDetectionService`, `TextSimilarityService`, `PerceptualHashService` (64-bit dHash).
+- **Dynamic Risk Engine**: `RiskScoringService` + `RiskFactorConfiguration`.
+- **Async Queue Processing**: `ProcessIncidentIntelligenceJob` dispatched to Redis after transaction commit.

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.0] - 2026-12-10
+### Added
+- Phase 3: Citizen Incident Intake & Evidence Management (`incident_categories`, `incident_sequences`, `incidents`, `incident_reports`, `incident_evidence`, `incident_status_history`, `incident_comments`, `incident_assignments`, `incident_feedback`), `IncidentPolicy`, `IncidentLifecycleService`, `IncidentEvidenceService`, `IncidentService`, Citizen & Staff portals.
+- Phase 4: Intelligent Duplicate Detection & Dynamic Risk Scoring (`image_perceptual_hashes`, `duplicate_candidates`, `duplicate_reviews`, `incident_relationships`, `risk_factor_configurations`, `risk_assessments`, `risk_assessment_factors`, `risk_score_history`), `PerceptualHashService`, `TextSimilarityService`, `DuplicateDetectionService`, `RiskScoringService`, `ProcessIncidentIntelligenceJob` (Redis), and Staff Review UI.
+
 ## [0.2.0] - 2026-12-10
 ### Added
 - Phase 2: Infrastructure Registry & GIS Digital Twin (`asset_categories`, `assets` with MySQL 8.0 `POINT` SRID 4326 spatial index, `asset_condition_histories`, `asset_inspections`, `asset_maintenance_histories`, `asset_documents`).

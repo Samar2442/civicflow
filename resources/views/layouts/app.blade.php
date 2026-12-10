@@ -80,6 +80,35 @@
                     <a class="nav-link {{ request()->routeIs('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
                         <i class="bi bi-speedometer2 me-2"></i>Role Console
                     </a>
+                    @if(auth()->user()->hasPermission('incident.report'))
+                        <a class="nav-link {{ request()->routeIs('citizen.incidents.create') ? 'active' : '' }}" href="{{ route('citizen.incidents.create') }}">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Report an Issue
+                        </a>
+                        <a class="nav-link {{ request()->routeIs('citizen.incidents.index') || request()->routeIs('citizen.incidents.show') ? 'active' : '' }}" href="{{ route('citizen.incidents.index') }}">
+                            <i class="bi bi-list-check me-2"></i>My Incidents
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasPermission('incident.view'))
+                        <a class="nav-link {{ request()->routeIs('staff.incidents.index') || request()->routeIs('staff.incidents.show') ? 'active' : '' }}" href="{{ route('staff.incidents.index') }}">
+                            <i class="bi bi-inbox me-2"></i>Incident Queue
+                        </a>
+                        <a class="nav-link {{ request()->routeIs('staff.incidents.map') ? 'active' : '' }}" href="{{ route('staff.incidents.map') }}">
+                            <i class="bi bi-pin-map me-2"></i>Incident Map
+                        </a>
+                        <a class="nav-link {{ request()->routeIs('staff.incidents.history') ? 'active' : '' }}" href="{{ route('staff.incidents.history') }}">
+                            <i class="bi bi-clock-history me-2"></i>Incident History
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasPermission('incident.review_duplicates'))
+                        <a class="nav-link {{ request()->routeIs('staff.duplicates.*') ? 'active' : '' }}" href="{{ route('staff.duplicates.index') }}">
+                            <i class="bi bi-intersect me-2"></i>Duplicate Review
+                        </a>
+                    @endif
+                    @if(auth()->user()->hasPermission('risk.view'))
+                        <a class="nav-link {{ request()->routeIs('staff.risk.*') ? 'active' : '' }}" href="{{ route('staff.risk.queue') }}">
+                            <i class="bi bi-shield-exclamation me-2"></i>Risk Priority Queue
+                        </a>
+                    @endif
                     @if(auth()->user()->hasPermission('asset.view'))
                         <a class="nav-link {{ request()->routeIs('infrastructure.dashboard') ? 'active' : '' }}" href="{{ route('infrastructure.dashboard') }}">
                             <i class="bi bi-grid-1x2 me-2"></i>Infrastructure Hub
