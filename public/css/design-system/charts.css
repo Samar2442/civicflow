@@ -1,0 +1,66 @@
+.cf-gauge-wrap {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin: 0 auto;
+}
+
+.cf-gauge-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.cf-gauge-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 16;
+}
+
+.cf-gauge-progress {
+  fill: none;
+  stroke: url(#cfHealthGradient);
+  stroke-width: 16;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 900ms var(--cf-ease);
+}
+
+.cf-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.cf-gauge-percent {
+  font-size: 2.65rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-gauge-caption {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: 0.35rem;
+}
+
+.cf-risk-bar-track {
+  height: 8px;
+  border-radius: var(--cf-radius-pill);
+  background-color: var(--cf-light-gray);
+  overflow: hidden;
+}
+
+.cf-risk-bar-fill {
+  height: 100%;
+  border-radius: var(--cf-radius-pill);
+  transition: width 650ms var(--cf-ease);
+}

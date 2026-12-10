@@ -68,10 +68,10 @@ export async function initInfraTwin(containerId, endpointUrl, tooltipId) {
 
   const colorMap = {
     excellent: 0x16A36A,
-    good: 0x315EFB,
-    fair: 0xE9A23B,
-    poor: 0xE9A23B,
-    critical: 0xE05252,
+    good: 0x2563EB,
+    fair: 0xD5A72E,
+    poor: 0xEA8A35,
+    critical: 0xDC4444,
   };
 
   const interactiveMeshes = [];

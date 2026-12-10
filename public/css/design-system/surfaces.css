@@ -1,0 +1,50 @@
+.cf-intelligence-hero {
+  background: linear-gradient(135deg, var(--cf-deep-emerald) 0%, var(--cf-emerald) 48%, var(--cf-deep-blue) 100%);
+  border-radius: var(--cf-radius-card);
+  padding: 2rem;
+  color: #FFFFFF;
+  box-shadow: var(--cf-shadow-hero);
+  position: relative;
+  overflow: hidden;
+}
+
+.cf-intelligence-hero .cf-hero-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  border-radius: var(--cf-radius-pill);
+  padding: 0.3rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cf-side-stat {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--cf-radius-md);
+  padding: 0.9rem 1.05rem;
+  backdrop-filter: blur(8px);
+  transition: background var(--cf-duration) var(--cf-ease), transform var(--cf-duration) var(--cf-ease);
+}
+
+.cf-side-stat:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.cf-side-stat-label {
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 500;
+}
+
+.cf-side-stat-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}

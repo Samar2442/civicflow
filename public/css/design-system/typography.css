@@ -1,15 +1,14 @@
 body {
   font-family: var(--cf-font-sans);
-  color: var(--cf-navy);
-  background-color: var(--cf-bg-secondary);
+  color: var(--cf-text-primary);
+  background-color: var(--cf-soft-white);
   font-size: 0.9375rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: var(--cf-navy);
+  color: var(--cf-text-primary);
   letter-spacing: -0.02em;
   font-weight: 700;
 }
@@ -17,28 +16,27 @@ h1, h2, h3, h4, h5, h6 {
 .cf-page-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--cf-navy);
+  color: var(--cf-text-primary);
   letter-spacing: -0.025em;
   margin: 0;
 }
 
 .cf-page-subtitle {
   font-size: 0.875rem;
-  color: var(--cf-slate);
-  margin: 0.25rem 0 0;
+  color: var(--cf-text-secondary);
+  margin: 0.2rem 0 0;
 }
 
 .cf-section-title {
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--cf-navy);
-  letter-spacing: -0.01em;
+  color: var(--cf-text-primary);
 }
 
 .cf-metric-value {
-  font-size: 1.875rem;
+  font-size: 1.85rem;
   font-weight: 700;
-  color: var(--cf-navy);
+  color: var(--cf-text-primary);
   letter-spacing: -0.03em;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -47,7 +45,7 @@ h1, h2, h3, h4, h5, h6 {
 .cf-metric-label {
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--cf-slate);
+  color: var(--cf-text-secondary);
 }
 
 .cf-tabular {
@@ -57,8 +55,8 @@ h1, h2, h3, h4, h5, h6 {
 code {
   font-family: var(--cf-font-mono);
   font-size: 0.82em;
-  color: var(--cf-royal);
-  background: var(--cf-royal-soft);
-  padding: 0.15rem 0.4rem;
-  border-radius: 5px;
+  color: var(--cf-emerald);
+  background: var(--cf-emerald-soft);
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
 }

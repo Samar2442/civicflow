@@ -1,6 +1,10 @@
 @import url('./tokens.css');
 @import url('./typography.css');
-@import url('./layout.css');
-@import url('./components.css');
+@import url('./surfaces.css');
+@import url('./cards.css');
+@import url('./charts.css');
+@import url('./navigation.css');
+@import url('./buttons.css');
+@import url('./forms.css');
 @import url('./animations.css');
 @import url('./utilities.css');

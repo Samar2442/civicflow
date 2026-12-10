@@ -1,0 +1,19 @@
+.form-control, .form-select {
+  border-color: var(--cf-border);
+  border-radius: var(--cf-radius-sm);
+  color: var(--cf-text-primary);
+  background-color: var(--cf-white);
+  font-size: 0.875rem;
+  transition: border-color var(--cf-duration) var(--cf-ease), box-shadow var(--cf-duration) var(--cf-ease);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--cf-emerald);
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.14);
+}
+
+.form-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cf-text-primary);
+}

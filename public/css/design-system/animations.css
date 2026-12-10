@@ -1,16 +1,10 @@
 @keyframes cfFadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .cf-animate-enter {
-  animation: cfFadeInUp 260ms var(--cf-ease) both;
+  animation: cfFadeInUp 280ms var(--cf-ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

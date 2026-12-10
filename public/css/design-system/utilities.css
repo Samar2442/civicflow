@@ -1,7 +1,6 @@
-.cf-text-navy { color: var(--cf-navy) !important; }
-.cf-text-royal { color: var(--cf-royal) !important; }
-.cf-text-cyan { color: var(--cf-cyan) !important; }
-.cf-text-slate { color: var(--cf-slate) !important; }
-.cf-bg-soft { background-color: var(--cf-bg-soft) !important; }
+.cf-text-primary { color: var(--cf-text-primary) !important; }
+.cf-text-slate { color: var(--cf-text-secondary) !important; }
+.cf-text-emerald { color: var(--cf-emerald) !important; }
+.cf-text-royal { color: var(--cf-blue) !important; }
+.cf-bg-soft { background-color: var(--cf-light-gray) !important; }
 .cf-border-subtle { border: 1px solid var(--cf-border) !important; }
-.cf-rounded-lg { border-radius: var(--cf-radius-lg) !important; }

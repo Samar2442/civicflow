@@ -24,7 +24,7 @@ export function initCivicHero(containerId) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xF8FAFC);
+  scene.background = new THREE.Color(0xFAFCFB);
 
   const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
   camera.position.set(11, 8.5, 11);
@@ -44,7 +44,7 @@ export function initCivicHero(containerId) {
   const cityGroup = new THREE.Group();
   scene.add(cityGroup);
 
-  // Base platform + subtle architectural grid
+  // Base platform + emerald-tinted architectural grid
   const ground = new THREE.Mesh(
     new THREE.BoxGeometry(14, 0.3, 14),
     new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.9 })
@@ -53,13 +53,19 @@ export function initCivicHero(containerId) {
   ground.receiveShadow = true;
   cityGroup.add(ground);
 
-  const grid = new THREE.GridHelper(14, 14, 0xE5EAF1, 0xEEF2F6);
+  const grid = new THREE.GridHelper(14, 14, 0xD1E7DD, 0xE6ECE9);
   grid.position.y = 0.01;
   cityGroup.add(grid);
 
+  // Green Infrastructure Zones
+  const parkMat = new THREE.MeshStandardMaterial({ color: 0xD1FAE5, roughness: 0.85 });
+  const parkZone = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.05, 3.2), parkMat);
+  parkZone.position.set(-2.6, 0.025, 2.8);
+  cityGroup.add(parkZone);
+
   // Clean White Architectural Buildings
   const buildingMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.55, metalness: 0.05 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: 0xEEF3FF, roughness: 0.4 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xE9F7F2, roughness: 0.4 });
   const blocks = [
     [-3.2, -3.2, 1.4, 2.8, 1.4], [-1.2, -3.5, 1.2, 3.8, 1.2], [1.4, -3.2, 1.6, 2.1, 1.4],
     [-3.4, -0.8, 1.3, 1.9, 1.6], [-1.0, -1.0, 1.8, 4.4, 1.8], [2.2, -1.2, 1.4, 3.1, 1.3],
@@ -92,14 +98,14 @@ export function initCivicHero(containerId) {
   bridgeDeck.position.set(-2.5, 0.45, 0.7);
   cityGroup.add(bridgeDeck);
 
-  // Blue & Cyan Civic Signal Nodes
+  // Emerald & Blue GIS Signal Nodes
   const nodes = [];
   const nodePositions = [[-3.2, 3.1, -3.2], [-1.0, 4.7, -1.0], [2.2, 3.4, -1.2], [0.8, 3.2, 2.4], [-2.5, 0.8, 0.7]];
-  const royalMat = new THREE.MeshStandardMaterial({ color: 0x315EFB, emissive: 0x315EFB, emissiveIntensity: 0.25 });
-  const cyanMat = new THREE.MeshStandardMaterial({ color: 0x18B6D9, emissive: 0x18B6D9, emissiveIntensity: 0.25 });
+  const emeraldMat = new THREE.MeshStandardMaterial({ color: 0x087F5B, emissive: 0x087F5B, emissiveIntensity: 0.25 });
+  const blueMat = new THREE.MeshStandardMaterial({ color: 0x2563EB, emissive: 0x2563EB, emissiveIntensity: 0.25 });
 
   nodePositions.forEach(([x, y, z], i) => {
-    const node = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), i % 2 === 0 ? royalMat : cyanMat);
+    const node = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), i % 2 === 0 ? emeraldMat : blueMat);
     node.position.set(x, y, z);
     node.userData.baseY = y;
     node.userData.phase = i * 1.1;
@@ -107,8 +113,8 @@ export function initCivicHero(containerId) {
     nodes.push(node);
   });
 
-  // Subtle Geographic Connection Lines
-  const lineMat = new THREE.LineBasicMaterial({ color: 0x4779FF, transparent: true, opacity: 0.35 });
+  // Blue GIS Connection Lines
+  const lineMat = new THREE.LineBasicMaterial({ color: 0x2563EB, transparent: true, opacity: 0.4 });
   for (let i = 0; i < nodePositions.length - 1; i++) {
     const geom = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(...nodePositions[i]),

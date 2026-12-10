@@ -36,6 +36,26 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => toast.remove(), 220);
     }, 5000);
   });
+
+  // Smooth number counting for gauges & hero metrics (respects reduced-motion)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('[data-count-to]').forEach((el) => {
+      const target = parseFloat(el.dataset.countTo || '0');
+      const suffix = el.dataset.suffix || '';
+      const isFloat = String(target).includes('.');
+      const start = performance.now();
+      const duration = 700;
+
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const current = target * eased;
+        el.textContent = (isFloat ? current.toFixed(1) : Math.round(current)) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
 });
 
 window.civicflowToast = (message, type = 'info') => {
