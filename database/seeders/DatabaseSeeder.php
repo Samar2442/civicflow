@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             MunicipalityStructureSeeder::class,
             AssetCategorySeeder::class,
+            IncidentCategorySeeder::class,
             DemoInfrastructureSeeder::class,
         ]);
     }

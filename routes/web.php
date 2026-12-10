@@ -3,6 +3,13 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Infrastructure\AssetCategoryController;
+use App\Http\Controllers\Infrastructure\AssetController;
+use App\Http\Controllers\Infrastructure\AssetDocumentController;
+use App\Http\Controllers\Infrastructure\AssetInspectionController;
+use App\Http\Controllers\Infrastructure\AssetMaintenanceController;
+use App\Http\Controllers\Infrastructure\GisController;
+use App\Http\Controllers\Infrastructure\InfrastructureDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -64,5 +71,52 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/users/{target}/roles', [DashboardController::class, 'assignRole'])
             ->middleware('permission:role.assign')
             ->name('admin.users.roles.assign');
+
+        // Phase 2: Infrastructure Registry & GIS Digital Twin
+        Route::prefix('infrastructure')->middleware(['municipality.scope', 'permission:asset.view'])->group(function () {
+            Route::get('/dashboard', [InfrastructureDashboardController::class, 'index'])->name('infrastructure.dashboard');
+            Route::get('/reports', [InfrastructureDashboardController::class, 'reports'])->name('infrastructure.reports');
+
+            Route::get('/gis', [GisController::class, 'map'])->name('infrastructure.gis');
+            Route::get('/gis/assets', [GisController::class, 'assetsData'])->name('infrastructure.gis.assets');
+
+            Route::get('/categories', [AssetCategoryController::class, 'index'])->name('infrastructure.categories.index');
+            Route::post('/categories', [AssetCategoryController::class, 'store'])
+                ->middleware('permission:category.manage')
+                ->name('infrastructure.categories.store');
+
+            Route::get('/inspections', [AssetInspectionController::class, 'index'])->name('infrastructure.inspections.index');
+            Route::get('/maintenance', [AssetMaintenanceController::class, 'index'])->name('infrastructure.maintenance.index');
+
+            Route::get('/assets', [AssetController::class, 'index'])->name('assets.index');
+            Route::get('/assets/create', [AssetController::class, 'create'])
+                ->middleware('permission:asset.manage')
+                ->name('assets.create');
+            Route::post('/assets', [AssetController::class, 'store'])
+                ->middleware('permission:asset.manage')
+                ->name('assets.store');
+            Route::get('/assets/{asset}', [AssetController::class, 'show'])->name('assets.show');
+            Route::get('/assets/{asset}/edit', [AssetController::class, 'edit'])
+                ->middleware('permission:asset.manage')
+                ->name('assets.edit');
+            Route::put('/assets/{asset}', [AssetController::class, 'update'])
+                ->middleware('permission:asset.manage')
+                ->name('assets.update');
+            Route::delete('/assets/{asset}', [AssetController::class, 'archive'])
+                ->middleware('permission:asset.archive')
+                ->name('assets.archive');
+
+            Route::post('/assets/{asset}/inspections', [AssetInspectionController::class, 'store'])
+                ->middleware('permission:inspection.create')
+                ->name('assets.inspections.store');
+            Route::post('/assets/{asset}/maintenance', [AssetMaintenanceController::class, 'store'])
+                ->middleware('permission:maintenance.create')
+                ->name('assets.maintenance.store');
+            Route::post('/assets/{asset}/documents', [AssetDocumentController::class, 'store'])
+                ->middleware('permission:asset.manage_documents')
+                ->name('assets.documents.store');
+            Route::get('/assets/{asset}/documents/{document}/download', [AssetDocumentController::class, 'download'])
+                ->name('assets.documents.download');
+        });
     });
 });

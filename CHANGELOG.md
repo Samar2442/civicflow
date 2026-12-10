@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0] - 2026-12-10
+### Added
+- Phase 2: Infrastructure Registry & GIS Digital Twin (`asset_categories`, `assets` with MySQL 8.0 `POINT` SRID 4326 spatial index, `asset_condition_histories`, `asset_inspections`, `asset_maintenance_histories`, `asset_documents`).
+- `AssetPolicy`, `AssetService`, `AssetInspectionService`, `AssetMaintenanceService`, `AssetDocumentService`, and `GisService`.
+- 10 Bootstrap 5.3 infrastructure views including interactive Leaflet.js + MarkerCluster GIS Digital Twin map and Chart.js reports.
+- Comprehensive Phase 2 feature & security tests covering lifecycle, spatial/coordinate validation, isolation, and GIS authorization.
+
 ## [0.1.0] - 2026-12-10
 ### Added
 - Phase 0: Git initialization, Docker Compose stack (PHP 8.4-FPM, Nginx 1.27, MySQL 8.0, Redis 7, Queue, Scheduler), Laravel 13.46.0, Sanctum, and PHPUnit configuration.

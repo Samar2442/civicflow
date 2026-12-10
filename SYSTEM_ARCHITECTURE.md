@@ -10,3 +10,7 @@ CIVICFLOW is implemented as a **Modular Monolith** on **Laravel 13** and **PHP 8
 - `civicflow_redis` (`redis:7-alpine`): Session store, application cache, rate limiter, and queue backend.
 - `civicflow_queue`: Background queue worker (`php artisan queue:work redis`).
 - `civicflow_scheduler`: Autonomous Laravel scheduler (`php artisan schedule:work`).
+
+## Phase 2 Modules
+- **Infrastructure Registry**: `AssetService`, `AssetInspectionService`, `AssetMaintenanceService`, `AssetDocumentService`.
+- **GIS Digital Twin**: `GisService` (WGS84 / SRID 4326 spatial queries + `ST_Distance_Sphere` proximity search) + `Leaflet.js` & `MarkerCluster` frontend.

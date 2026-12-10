@@ -5,6 +5,7 @@ CIVICFLOW is an enterprise-grade, modular-monolith municipal infrastructure moni
 ## Current Status
 - **Phase 0**: Complete (Git, Docker Compose, Laravel 13, MySQL 8.0, Redis 7, Sanctum, PHPUnit).
 - **Phase 1**: Complete (Municipalities, Wards, Departments, Users, 7 Roles, Granular Permissions, RBAC Policies/Gates/Middleware, Municipality Isolation, Administrative TOTP MFA, AuditLogger, Role Dashboards, and Security Tests).
+- **Phase 2**: Complete (Infrastructure Asset Registry across 12 categories, MySQL 8.0 SRID 4326 spatial indexing, Inspection & Maintenance History, Private Document Vault, Leaflet.js + MarkerCluster GIS Digital Twin, 10 UI views, and full Phase 2 test suite).
 
 ## Quick Start (Docker)
 

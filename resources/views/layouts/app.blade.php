@@ -6,10 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'CIVICFLOW') — Municipal Infrastructure & Accountability</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         body { background-color: #f4f6f9; }
         .navbar-brand { font-weight: 700; letter-spacing: 0.04em; }
         .card { border: none; box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.06); }
+        .sidebar-nav .nav-link { color: #334155; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.92rem; }
+        .sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active { background-color: #e9ecef; color: #0d6efd; font-weight: 600; }
+        .bg-orange { background-color: #fd7e14 !important; }
     </style>
     @stack('styles')
 </head>
@@ -67,7 +71,47 @@
     </div>
 </nav>
 
-<main class="container-fluid px-4 py-4">
+<div class="container-fluid">
+    <div class="row">
+        @auth
+            <aside class="col-lg-2 col-md-3 bg-white border-end min-vh-100 py-3 px-3 d-none d-md-block">
+                <div class="text-uppercase text-muted fw-semibold small mb-2 px-2">Workspace</div>
+                <nav class="nav flex-column sidebar-nav gap-1 mb-4">
+                    <a class="nav-link {{ request()->routeIs('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                        <i class="bi bi-speedometer2 me-2"></i>Role Console
+                    </a>
+                    @if(auth()->user()->hasPermission('asset.view'))
+                        <a class="nav-link {{ request()->routeIs('infrastructure.dashboard') ? 'active' : '' }}" href="{{ route('infrastructure.dashboard') }}">
+                            <i class="bi bi-grid-1x2 me-2"></i>Infrastructure Hub
+                        </a>
+                        <a class="nav-link {{ request()->routeIs('assets.index') ? 'active' : '' }}" href="{{ route('assets.index') }}">
+                            <i class="bi bi-hdd-stack me-2"></i>Asset Registry
+                        </a>
+                        @if(auth()->user()->hasPermission('asset.manage'))
+                            <a class="nav-link {{ request()->routeIs('assets.create') ? 'active' : '' }}" href="{{ route('assets.create') }}">
+                                <i class="bi bi-plus-circle me-2"></i>Add New Asset
+                            </a>
+                        @endif
+                        <a class="nav-link {{ request()->routeIs('infrastructure.gis*') ? 'active' : '' }}" href="{{ route('infrastructure.gis') }}">
+                            <i class="bi bi-map me-2"></i>GIS Digital Twin
+                        </a>
+                        <a class="nav-link {{ request()->routeIs('infrastructure.inspections.*') ? 'active' : '' }}" href="{{ route('infrastructure.inspections.index') }}">
+                            <i class="bi bi-clipboard-check me-2"></i>Inspection History
+                        </a>
+                        <a class="nav-link {{ request()->routeIs('infrastructure.maintenance.*') ? 'active' : '' }}" href="{{ route('infrastructure.maintenance.index') }}">
+                            <i class="bi bi-tools me-2"></i>Maintenance History
+                        </a>
+                        <a class="nav-link {{ request()->routeIs('infrastructure.categories.*') ? 'active' : '' }}" href="{{ route('infrastructure.categories.index') }}">
+                            <i class="bi bi-tags me-2"></i>Asset Categories
+                        </a>
+                        <a class="nav-link {{ request()->routeIs('infrastructure.reports') ? 'active' : '' }}" href="{{ route('infrastructure.reports') }}">
+                            <i class="bi bi-bar-chart-line me-2"></i>Asset Reports
+                        </a>
+                    @endif
+                </nav>
+            </aside>
+        @endauth
+        <main class="@auth col-lg-10 col-md-9 @else col-12 @endauth px-4 py-4">
     @if(session('status'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('status') }}
@@ -98,7 +142,9 @@
     @endif
 
     @yield('content')
-</main>
+        </main>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 @stack('scripts')
