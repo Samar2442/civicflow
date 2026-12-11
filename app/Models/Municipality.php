@@ -15,6 +15,15 @@ class Municipality extends Model
         'name',
         'code',
         'region',
+        'district',
+        'local_body_type',
+        'verified_ward_count',
+        'center_latitude',
+        'center_longitude',
+        'official_reference',
+        'verification_status',
+        'dataset_type',
+        'last_verified_at',
         'bounds_geojson',
         'is_active',
     ];
@@ -24,6 +33,9 @@ class Municipality extends Model
         return [
             'bounds_geojson' => 'array',
             'is_active' => 'boolean',
+            'center_latitude' => 'decimal:7',
+            'center_longitude' => 'decimal:7',
+            'last_verified_at' => 'datetime',
         ];
     }
 
@@ -40,5 +52,25 @@ class Municipality extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function assets(): HasMany
+    {
+        return $this->hasMany(Asset::class);
+    }
+
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(Incident::class);
+    }
+
+    public function workOrders(): HasMany
+    {
+        return $this->hasMany(WorkOrder::class);
+    }
+
+    public function emergencyAlerts(): HasMany
+    {
+        return $this->hasMany(EmergencyAlert::class);
     }
 }

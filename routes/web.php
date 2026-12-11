@@ -23,10 +23,11 @@ use App\Http\Controllers\Operations\ContractorController;
 use App\Http\Controllers\Operations\InspectionController;
 use App\Http\Controllers\Operations\OfflinePwaController;
 use App\Http\Controllers\Operations\WorkOrderController;
+use App\Http\Controllers\PublicLandingController;
 use App\Http\Controllers\Sla\SlaController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'))->name('home');
+Route::get('/', [PublicLandingController::class, 'index'])->name('home');
 Route::get('/transparency/expenditures', [FinanceController::class, 'publicTransparency'])->name('public.transparency');
 Route::get('/alerts', [EmergencyAlertController::class, 'publicIndex'])->name('alerts.public');
 

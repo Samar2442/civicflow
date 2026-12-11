@@ -110,7 +110,6 @@ class PredictiveMaintenanceService
     {
         $count = 0;
         Asset::where('municipality_id', $municipalityId)
-            ->whereNull('archived_at')
             ->chunkById(100, function ($assets) use (&$count) {
                 foreach ($assets as $asset) {
                     $this->evaluateAsset($asset);

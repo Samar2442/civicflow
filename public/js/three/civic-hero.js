@@ -90,13 +90,37 @@ export function initCivicHero(containerId) {
   roadZ.position.set(0.3, 0.02, 0);
   cityGroup.add(roadZ);
 
-  // Minimalist Bridge Arch
+  // Hooghly River-inspired geographic band
+  const riverMat = new THREE.MeshStandardMaterial({ color: 0xDBEAFE, roughness: 0.25, metalness: 0.1 });
+  const river = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.03, 14), riverMat);
+  river.position.set(-2.5, 0.015, 0);
+  cityGroup.add(river);
+
+  // Howrah Bridge-inspired Cantilever Silhouette
+  const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, roughness: 0.45, metalness: 0.25 });
   const bridgeDeck = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 0.14, 0.95),
+    new THREE.BoxGeometry(4.2, 0.14, 0.95),
     new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.5 })
   );
-  bridgeDeck.position.set(-2.5, 0.45, 0.7);
+  bridgeDeck.position.set(-2.5, 0.48, 0.7);
   cityGroup.add(bridgeDeck);
+
+  [-3.8, -1.2].forEach((tx) => {
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.85, 0.95), bridgeMat);
+    tower.position.set(tx, 1.38, 0.7);
+    tower.castShadow = true;
+    cityGroup.add(tower);
+  });
+
+  const trussMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.75 });
+  const trussGeom = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-4.6, 0.55, 0.7),
+    new THREE.Vector3(-3.8, 2.25, 0.7),
+    new THREE.Vector3(-2.5, 1.45, 0.7),
+    new THREE.Vector3(-1.2, 2.25, 0.7),
+    new THREE.Vector3(-0.4, 0.55, 0.7),
+  ]);
+  cityGroup.add(new THREE.Line(trussGeom, trussMat));
 
   // Emerald & Blue GIS Signal Nodes
   const nodes = [];

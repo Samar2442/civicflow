@@ -21,7 +21,7 @@ class AnalyticsExportService
 
     public function getMunicipalKpis(?int $municipalityId): array
     {
-        $assetQuery = Asset::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId))->whereNull('archived_at');
+        $assetQuery = Asset::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));
         $incidentQuery = Incident::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));
         $inspectionQuery = Inspection::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));
         $workOrderQuery = WorkOrder::query()->when($municipalityId, fn ($q) => $q->where('municipality_id', $municipalityId));
@@ -41,8 +41,8 @@ class AnalyticsExportService
         $totalWorkOrders = (clone $workOrderQuery)->count();
         $reworkOrders = (clone $workOrderQuery)->where('rework_count', '>', 0)->count();
 
-        $approvedBudgetMinor = (int) (clone $budgetQuery)->where('status', 'approved')->sum('approved_amount_minor');
-        $actualExpenditureMinor = (int) (clone $expenditureQuery)->whereIn('payment_status', ['approved', 'scheduled', 'paid'])->sum('amount_minor');
+        $approvedBudgetMinor = (int) (clone $budgetQuery)->where('status', 'approved')->sum('approved_amount_cents');
+        $actualExpenditureMinor = (int) (clone $expenditureQuery)->whereIn('payment_status', ['approved', 'scheduled', 'paid'])->sum('amount_cents');
 
         $avgSatisfaction = CitizenFeedback::query()
             ->when($municipalityId, fn ($q) => $q->whereHas('incident', fn ($iq) => $iq->where('municipality_id', $municipalityId)))
