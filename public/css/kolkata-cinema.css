@@ -1,0 +1,209 @@
+/* CIVICFLOW Kolkata Cinematic Landing Experience */
+:root {
+  --cf-cinema-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hero Video Backdrop + Readable Scrim */
+.cf-cinema-hero {
+  position: relative;
+  overflow: hidden;
+  background: #073D2B;
+  color: #FFFFFF;
+}
+
+.cf-hero-video-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+  transition: opacity 0.8s var(--cf-cinema-ease);
+  pointer-events: none;
+}
+
+.cf-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(7, 61, 43, 0.92) 0%, rgba(8, 127, 91, 0.72) 52%, rgba(23, 74, 145, 0.78) 100%);
+  pointer-events: none;
+}
+
+.cf-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Initial Hero Entrance */
+.cf-hero-stagger {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: cfFadeUp 0.7s var(--cf-cinema-ease) forwards;
+}
+.cf-hero-stagger-1 { animation-delay: 0.06s; }
+.cf-hero-stagger-2 { animation-delay: 0.16s; }
+.cf-hero-stagger-3 { animation-delay: 0.26s; }
+.cf-hero-stagger-4 { animation-delay: 0.36s; }
+
+@keyframes cfFadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scroll Reveal & Image Clipping Mask */
+.cf-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s var(--cf-cinema-ease), transform 0.65s var(--cf-cinema-ease);
+}
+.cf-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cf-mask-reveal {
+  overflow: hidden;
+  border-radius: 16px;
+}
+.cf-mask-reveal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(6% 0 6% 0 round 16px);
+  transform: scale(1.04);
+  transition: clip-path 0.85s var(--cf-cinema-ease), transform 0.85s var(--cf-cinema-ease);
+}
+.cf-mask-reveal.is-visible img {
+  clip-path: inset(0 0 0 0 round 16px);
+  transform: scale(1);
+}
+
+/* Horizontal Historical Timeline */
+.cf-timeline-track {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 1rem;
+  scrollbar-width: thin;
+}
+.cf-timeline-card {
+  flex: 0 0 330px;
+  scroll-snap-align: start;
+  background: #FFFFFF;
+  border: 1px solid #E5ECE8;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 0.25s var(--cf-cinema-ease), box-shadow 0.25s var(--cf-cinema-ease);
+}
+.cf-timeline-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(7, 61, 43, 0.09);
+}
+.cf-timeline-img {
+  height: 200px;
+  width: 100%;
+  object-fit: cover;
+}
+.cf-archival-tone {
+  filter: sepia(18%) contrast(1.04);
+}
+
+/* Historical-to-Modern Comparison Slider */
+.cf-compare-box {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #E5ECE8;
+  --pos: 50%;
+}
+.cf-compare-box img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+.cf-compare-before {
+  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+}
+.cf-compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  background: #FFFFFF;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.cf-compare-label {
+  position: absolute;
+  top: 12px;
+  z-index: 3;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(21, 35, 29, 0.78);
+  color: #FFFFFF;
+}
+.cf-compare-label.left { left: 12px; }
+.cf-compare-label.right { right: 12px; background: rgba(8, 127, 91, 0.88); }
+
+/* Landmark Gallery Cards */
+.cf-landmark-card {
+  background: #FFFFFF;
+  border: 1px solid #E5ECE8;
+  border-radius: 18px;
+  overflow: hidden;
+  height: 100%;
+  transition: transform 0.25s var(--cf-cinema-ease), box-shadow 0.25s var(--cf-cinema-ease);
+}
+.cf-landmark-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(7, 61, 43, 0.08);
+}
+.cf-landmark-card img {
+  height: 210px;
+  width: 100%;
+  object-fit: cover;
+}
+
+/* Storytelling Full-Bleed Band */
+.cf-story-band {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 320px;
+  display: flex;
+  align-items: flex-end;
+  color: #FFFFFF;
+}
+.cf-story-band img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cf-story-band-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 2rem;
+  background: linear-gradient(180deg, rgba(7, 61, 43, 0.05) 0%, rgba(7, 61, 43, 0.88) 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-hero-stagger, .cf-reveal, .cf-mask-reveal img {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

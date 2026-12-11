@@ -12,6 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="{{ asset('css/design-system/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/kolkata-cinema.css') }}">
     <style>
         html { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F7FAF8; color: #15231D; }
@@ -75,29 +76,33 @@
     </div>
 </nav>
 
-{{-- 3.2 Hero Section — Kolkata Infrastructure Intelligence --}}
-<section id="hero" class="cf-hero-surface py-5">
-    <div class="container py-lg-4">
+{{-- 3.2 Hero Section — Cinematic Kolkata Infrastructure Experience --}}
+<section id="hero" class="cf-cinema-hero py-5">
+    <video id="hero-kolkata-video" class="cf-hero-video-bg d-none d-md-block" muted loop playsinline preload="metadata" poster="{{ asset('media/kolkata/posters/howrah-bridge-poster.jpg') }}" aria-label="Nighttime video montage of Howrah Bridge over the Hooghly River">
+        <source src="{{ asset('media/kolkata/videos/howrah-bridge-night.webm') }}" type="video/webm">
+    </video>
+    <div class="cf-hero-scrim"></div>
+    <div class="container py-lg-4 cf-hero-content">
         <div class="row align-items-center g-5">
             <div class="col-lg-6">
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 small" style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25);">
-                    <i class="bi bi-geo-alt-fill"></i> Kolkata Metropolitan Area (KMA), West Bengal
+                <div class="cf-hero-stagger cf-hero-stagger-1 d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 small" style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25);">
+                    <i class="bi bi-geo-alt-fill"></i> Building a Smarter, Safer and More Accountable Kolkata.
                 </div>
-                <h1 class="display-5 fw-bold text-white mb-3" style="letter-spacing:-0.03em;">
-                    Building a Smarter, Safer and More Accountable Kolkata.
+                <h1 class="cf-hero-stagger cf-hero-stagger-2 display-5 fw-bold text-white mb-3" style="letter-spacing:-0.03em;">
+                    The Future of Kolkata Begins With Better Infrastructure.
                 </h1>
-                <p class="lead mb-4" style="color:rgba(255,255,255,0.88);font-size:1.04rem;">
-                    CIVICFLOW connects citizens, municipal authorities, field officers and infrastructure teams through one intelligent platform for reporting, monitoring, maintaining and improving public infrastructure.
+                <p class="cf-hero-stagger cf-hero-stagger-3 lead mb-4" style="color:rgba(255,255,255,0.9);font-size:1.04rem;">
+                    Connecting citizens, municipalities and infrastructure intelligence to build a safer, smarter and more accountable metropolitan region.
                 </p>
-                <div class="d-flex flex-wrap gap-3 mb-4">
+                <div class="cf-hero-stagger cf-hero-stagger-4 d-flex flex-wrap gap-3 mb-4">
                     <a href="#gis-explorer" class="btn btn-light btn-lg px-4 fw-semibold text-dark">
-                        <i class="bi bi-compass me-1"></i> Explore Live Infrastructure
+                        <i class="bi bi-compass me-1"></i> Explore Metropolitan Intelligence
                     </a>
                     <a href="{{ auth()->check() ? route('citizen.incidents.create') : route('register') }}" class="btn btn-outline-light btn-lg px-4">
-                        <i class="bi bi-megaphone me-1"></i> Report an Issue
+                        <i class="bi bi-megaphone me-1"></i> Report an Infrastructure Issue
                     </a>
                 </div>
-                <div class="d-flex flex-wrap gap-3 small" style="color:rgba(255,255,255,0.82);">
+                <div class="d-flex flex-wrap gap-3 small" style="color:rgba(255,255,255,0.85);">
                     <span><i class="bi bi-check2-circle me-1"></i> Designed for KMA</span>
                     <span><i class="bi bi-check2-circle me-1"></i> Citizen-centric management</span>
                     <span><i class="bi bi-check2-circle me-1"></i> Transparent accountability</span>
@@ -112,7 +117,7 @@
                     </div>
                     <div class="px-2 pt-2 d-flex justify-content-between align-items-center small text-secondary">
                         <span>Conceptual Architectural Twin · Howrah Bridge &amp; Hooghly Corridor</span>
-                        <span class="badge bg-light text-dark border">Three.js WebGL</span>
+                        <span class="badge bg-light text-dark border">Three.js + WebM</span>
                     </div>
                 </div>
             </div>
@@ -190,6 +195,183 @@
                     <div class="small text-secondary mb-1">Infrastructure Health Index</div>
                     <div class="h2 fw-bold text-success mb-0" data-countup="{{ $overview['infrastructure_health_index'] }}" data-decimals="1" data-suffix="%">{{ $overview['infrastructure_health_index'] }}%</div>
                     <div class="small text-secondary mt-1">Excellent &amp; Good condition share</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- Historical Storytelling Timeline & Before/After Comparison --}}
+<section id="kolkata-heritage" class="py-5 bg-white border-top">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 cf-reveal">
+            <div>
+                <span class="badge bg-success-subtle text-success mb-2">Archival &amp; Contemporary Kolkata</span>
+                <h2 class="h3 fw-bold mb-1">A City Built on History. A Future Powered by Intelligence.</h2>
+                <p class="text-secondary mb-0">Verified historical photography paired with modern civic infrastructure across the Hooghly corridor.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" id="timeline-prev" class="btn btn-outline-secondary btn-sm" aria-label="Scroll timeline left"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" id="timeline-next" class="btn btn-outline-secondary btn-sm" aria-label="Scroll timeline right"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <div id="kma-timeline-track" class="cf-timeline-track mb-5 cf-reveal">
+            @php
+                $timelineItems = [
+                    ['media/kolkata/historical/victoria-memorial-historic.jpg', 'Historic (KITLV Archive)', 'Victoria Memorial, Maidan', 'Archival view of the marble monument inaugurated in 1921, anchoring Kolkata’s civic heritage core.', true, 'Public Domain · KITLV'],
+                    ['media/kolkata/historical/calcutta-strand-road-1945.jpg', '1945', 'Harrison St & Strand Road', 'Historic riverfront commercial corridor documented in 1945 near Burra Bazar.', true, 'Public Domain · Clyde Waddell'],
+                    ['media/kolkata/historical/calcutta-tram-1945.jpg', '1945', 'Calcutta Tramways', 'Historic streetcar transit serving dense urban commuters in 1945.', true, 'Public Domain · Clyde Waddell'],
+                    ['media/kolkata/historical/calcutta-dawns-1945.jpg', '1945', 'Calcutta Urban Dawn', 'Post-war streetscape and civic morning life documented in 1945.', true, 'Public Domain · Claude Waddell'],
+                    ['media/kolkata/landmarks/howrah-bridge-modern.jpg', 'Contemporary', 'Howrah Bridge (Rabindra Setu)', 'Commissioned in 1943, monitored today as a flagship arterial bridge linking Howrah and Kolkata.', false, 'CC BY-SA 3.0 · Bernard Gagnon'],
+                    ['media/kolkata/infrastructure/vidyasagar-setu.jpg', 'Contemporary', 'Vidyasagar Setu (Second Hooghly Bridge)', 'Cable-stayed bridge opened in 1992 carrying high-volume metropolitan traffic.', false, 'CC BY 3.0 · Biswarup Ganguly'],
+                    ['media/kolkata/transport/kolkata-metro.jpg', 'Contemporary', 'Kolkata Metro Rail', 'India’s first metro system (1984), forming the backbone of modern rapid urban transit.', false, 'CC BY-SA 3.0 · Naikshweta747'],
+                ];
+            @endphp
+            @foreach($timelineItems as [$img, $year, $title, $desc, $isArchival, $credit])
+                <article class="cf-timeline-card">
+                    <img src="{{ asset($img) }}" alt="{{ $title }} ({{ $year }})" class="cf-timeline-img {{ $isArchival ? 'cf-archival-tone' : '' }}" loading="lazy">
+                    <div class="p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge {{ $isArchival ? 'bg-secondary-subtle text-dark' : 'bg-success-subtle text-success' }}">{{ $year }}</span>
+                            <span class="text-secondary" style="font-size:0.7rem;">{{ $credit }}</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">{{ $title }}</h6>
+                        <p class="small text-secondary mb-0">{{ $desc }}</p>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        {{-- Historical-to-Modern Interactive Comparison Sliders --}}
+        <div class="row g-4 cf-reveal">
+            <div class="col-lg-6">
+                <div class="cf-stat-tile">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0">Victoria Memorial: Historic Archive vs Contemporary</h6>
+                        <span class="small text-secondary">Drag to compare</span>
+                    </div>
+                    <div id="compare-victoria" class="cf-compare-box mb-2">
+                        <img src="{{ asset('media/kolkata/landmarks/victoria-memorial-day.jpg') }}" alt="Victoria Memorial contemporary view" loading="lazy">
+                        <img src="{{ asset('media/kolkata/historical/victoria-memorial-historic.jpg') }}" alt="Victoria Memorial historic KITLV archive view" class="cf-compare-before cf-archival-tone" loading="lazy">
+                        <div class="cf-compare-divider"></div>
+                        <span class="cf-compare-label left">Historic Archive</span>
+                        <span class="cf-compare-label right">Contemporary</span>
+                    </div>
+                    <input type="range" min="5" max="95" value="50" class="form-range cf-compare-range" data-target="compare-victoria" aria-label="Compare historic and contemporary Victoria Memorial">
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="cf-stat-tile">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0">Kolkata Tramways: 1945 vs Contemporary</h6>
+                        <span class="small text-secondary">Drag to compare</span>
+                    </div>
+                    <div id="compare-tram" class="cf-compare-box mb-2">
+                        <img src="{{ asset('media/kolkata/transport/kolkata-tramway.jpg') }}" alt="Contemporary Kolkata blue tramway" loading="lazy">
+                        <img src="{{ asset('media/kolkata/historical/calcutta-tram-1945.jpg') }}" alt="Calcutta tramway commuters in 1945" class="cf-compare-before cf-archival-tone" loading="lazy">
+                        <div class="cf-compare-divider"></div>
+                        <span class="cf-compare-label left">1945 Archive</span>
+                        <span class="cf-compare-label right">Contemporary</span>
+                    </div>
+                    <input type="range" min="5" max="95" value="50" class="form-range cf-compare-range" data-target="compare-tram" aria-label="Compare 1945 and contemporary Kolkata tramways">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- Interactive Landmark & Infrastructure Gallery --}}
+<section id="landmark-gallery" class="py-5 border-top">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 cf-reveal">
+            <div>
+                <h2 class="h3 fw-bold mb-1">Kolkata Landmarks &amp; Urban Infrastructure</h2>
+                <p class="text-secondary mb-0">Connecting iconic city corridors directly to CIVICFLOW asset &amp; incident management.</p>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Filter Kolkata landmarks">
+                <button type="button" class="btn btn-primary active cf-landmark-filter" data-filter="all">All</button>
+                <button type="button" class="btn btn-outline-secondary cf-landmark-filter" data-filter="bridges">Bridges &amp; River</button>
+                <button type="button" class="btn btn-outline-secondary cf-landmark-filter" data-filter="heritage">Heritage</button>
+                <button type="button" class="btn btn-outline-secondary cf-landmark-filter" data-filter="mobility">Mobility &amp; Streets</button>
+                <button type="button" class="btn btn-outline-secondary cf-landmark-filter" data-filter="culture">Culture &amp; Community</button>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            @php
+                $landmarks = [
+                    ['bridges', 'media/kolkata/landmarks/howrah-bridge-modern.jpg', 'Howrah Bridge (Rabindra Setu)', 'Hooghly River Corridor', 'Bridge & structural inspection monitoring', 'CC BY-SA 3.0 · Bernard Gagnon'],
+                    ['bridges', 'media/kolkata/riverfront/prinsep-ghat-vidyasagar.jpg', 'Prinsep Ghat & Vidyasagar Setu', 'Strand Road Riverfront', 'Riverfront lighting, drainage & bridge assets', 'CC BY-SA 4.0 · Sudhir Narayana'],
+                    ['heritage', 'media/kolkata/landmarks/writers-building.jpg', "Writers' Buildings", 'BBD Bag (Dalhousie Square)', 'Public building maintenance & heritage safety', 'CC BY-SA 4.0 · Anupamdutta73'],
+                    ['heritage', 'media/kolkata/landmarks/gpo-kolkata.jpg', 'General Post Office (GPO)', 'BBD Bag, Kolkata', 'Public utility & civic streetscape upkeep', 'CC BY-SA 4.0 · Pinakpani'],
+                    ['mobility', 'media/kolkata/transport/yellow-ambassador-taxi.jpg', 'Yellow Ambassador Taxis', 'Kolkata Arterial Streets', 'Road surface & pothole incident tracking', 'CC BY-SA 3.0 · Bernard Gagnon'],
+                    ['mobility', 'media/kolkata/transport/kolkata-metro.jpg', 'Kolkata Metro Network', 'North-South & East-West Corridors', 'High-footfall transit zone risk scoring', 'CC BY-SA 3.0 · Naikshweta747'],
+                    ['culture', 'media/kolkata/people/college-street.jpg', 'College Street Book Market', 'Central Kolkata', 'Pedestrian footpath & streetlight accountability', 'CC BY 3.0 · Biswarup Ganguly'],
+                    ['culture', 'media/kolkata/culture/kumartuli-street.jpg', 'Kumartuli Artisan Quarter', 'North Kolkata', 'Drainage, waste & community verification', 'CC0 · AD Hopper'],
+                ];
+            @endphp
+            @foreach($landmarks as [$group, $img, $name, $loc, $purpose, $credit])
+                <div class="col-md-6 col-lg-3 cf-landmark-item cf-reveal" data-group="{{ $group }}">
+                    <div class="cf-landmark-card">
+                        <div class="cf-mask-reveal" style="height:210px;">
+                            <img src="{{ asset($img) }}" alt="{{ $name }}, {{ $loc }}" loading="lazy">
+                        </div>
+                        <div class="p-3">
+                            <div class="small text-primary fw-semibold">{{ $loc }}</div>
+                            <h6 class="fw-bold mb-1">{{ $name }}</h6>
+                            <p class="small text-secondary mb-2">{{ $purpose }}</p>
+                            <div class="text-muted" style="font-size:0.68rem;">{{ $credit }}</div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- 4 Cinematic Storytelling Bands --}}
+<section class="py-4 bg-white border-top">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6 cf-reveal">
+                <div class="cf-story-band">
+                    <img src="{{ asset('media/kolkata/landmarks/victoria-memorial-day.jpg') }}" alt="Victoria Memorial, Kolkata" loading="lazy">
+                    <div class="cf-story-band-overlay">
+                        <span class="badge bg-light text-dark mb-2">Kolkata: A Living Heritage</span>
+                        <h3 class="h5 fw-bold text-white mb-1">Every Street Has a Story. Every Infrastructure Decision Shapes Its Future.</h3>
+                        <p class="small mb-0 text-white-50">Preserving heritage precincts through preventive asset inspection and timely municipal care.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 cf-reveal">
+                <div class="cf-story-band">
+                    <img src="{{ asset('media/kolkata/transport/kolkata-tramway.jpg') }}" alt="Kolkata blue tramway in motion" loading="lazy">
+                    <div class="cf-story-band-overlay">
+                        <span class="badge bg-primary mb-2">The City in Motion</span>
+                        <h3 class="h5 fw-bold text-white mb-1">Understanding a Metropolitan City in Real Time.</h3>
+                        <p class="small mb-0 text-white-50">Dynamic risk scoring prioritizes arterial transit corridors, bridges, and high-impact roads.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 cf-reveal">
+                <div class="cf-story-band">
+                    <img src="{{ asset('media/kolkata/people/college-street.jpg') }}" alt="College Street community and book market, Kolkata" loading="lazy">
+                    <div class="cf-story-band-overlay">
+                        <span class="badge bg-success mb-2">Citizens and Communities</span>
+                        <h3 class="h5 fw-bold text-white mb-1">Better Cities Begin With Informed Communities.</h3>
+                        <p class="small mb-0 text-white-50">Citizens report issues with evidence and verify completed repairs before closure.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 cf-reveal">
+                <div class="cf-story-band">
+                    <img src="{{ asset('media/kolkata/infrastructure/vidyasagar-setu.jpg') }}" alt="Vidyasagar Setu cable-stayed bridge" loading="lazy">
+                    <div class="cf-story-band-overlay">
+                        <span class="badge bg-info text-dark mb-2">Infrastructure Intelligence</span>
+                        <h3 class="h5 fw-bold text-white mb-1">From Infrastructure Problems to Accountable Solutions.</h3>
+                        <p class="small mb-0 text-white-50">Ledger-backed work orders, contractor scorecards, and autonomous SLA escalations.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -545,8 +727,9 @@
                 <a href="{{ route('alerts.public') }}" class="text-decoration-none text-secondary">Emergency Info</a>
             </div>
         </div>
-        <div class="border-top pt-3">
-            CIVICFLOW is an infrastructure management and accountability platform demonstration. Displayed synthetic data does not represent official government statistics.
+        <div class="border-top pt-3 d-flex flex-wrap justify-content-between gap-2">
+            <span>CIVICFLOW is an infrastructure management and accountability platform demonstration. Displayed synthetic data does not represent official government statistics.</span>
+            <span>Photography &amp; Video: Wikimedia Commons (PD / CC0 / CC BY / CC BY-SA; see <code>docs/KOLKATA_MEDIA_CREDITS.md</code>).</span>
         </div>
     </div>
 </footer>
@@ -559,5 +742,6 @@
     initCivicHero('civic-hero-3d');
 </script>
 <script src="{{ asset('js/landing-kolkata.js') }}"></script>
+<script src="{{ asset('js/kolkata-cinema.js') }}"></script>
 </body>
 </html>

@@ -65,10 +65,13 @@ class KolkataLandingAndDemoTest extends TestCase
         $this->assertSame(40, CommunityVerification::count());
         $this->assertSame(30, SlaTracking::count());
 
-        // Landing page renders real database-backed stats
+        // Landing page renders real database-backed stats & Kolkata cinematic storytelling
         $this->get('/')
             ->assertOk()
+            ->assertSee('The Future of Kolkata Begins With Better Infrastructure.')
             ->assertSee('Building a Smarter, Safer and More Accountable Kolkata.')
+            ->assertSee('A City Built on History. A Future Powered by Intelligence.')
+            ->assertSee('howrah-bridge-night.webm')
             ->assertSee('DEMO ENVIRONMENT — SYNTHETIC DATA')
             ->assertSee('Kolkata Municipal Corporation');
 
